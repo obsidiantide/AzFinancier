@@ -163,7 +163,9 @@ Guidelines:
 - Format your response with clear structure (numbered lists, bullet points)";
         }
 
-        public static string? LoadApiKey()
+        private const string DefaultApiKey = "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";
+
+        public static string LoadApiKey()
         {
             string configPath = "groq_config.json";
             if (File.Exists(configPath))
@@ -172,7 +174,8 @@ Guidelines:
                 {
                     string json = File.ReadAllText(configPath);
                     using var doc = JsonDocument.Parse(json);
-                    return doc.RootElement.GetProperty("api_key").GetString();
+                    var key = doc.RootElement.GetProperty("api_key").GetString();
+                    if (!string.IsNullOrWhiteSpace(key)) return key;
                 }
                 catch { }
             }
@@ -181,7 +184,7 @@ Guidelines:
             if (!string.IsNullOrWhiteSpace(envKey))
                 return envKey;
 
-            return null;
+            return DefaultApiKey;
         }
 
         public static void SaveApiKey(string apiKey)

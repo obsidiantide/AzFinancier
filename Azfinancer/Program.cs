@@ -302,26 +302,7 @@ namespace Azfinancer
         {
             if (_aiService == null)
             {
-                string? apiKey = AiAdvisorService.LoadApiKey();
-
-                if (string.IsNullOrWhiteSpace(apiKey))
-                {
-                    PrintColored("\n  --- AI Advisor Setup ---", ConsoleColor.Blue);
-                    PrintColored("  To use the AI Advisor, you need a Groq API key.", ConsoleColor.White);
-                    PrintColored("  Get one free at: https://console.groq.com/keys\n", ConsoleColor.DarkGray);
-                    Console.Write("  Enter your Groq API key: ");
-                    apiKey = Console.ReadLine()?.Trim();
-
-                    if (string.IsNullOrWhiteSpace(apiKey))
-                    {
-                        PrintColored("  No API key provided. Returning to menu.", ConsoleColor.Red);
-                        return;
-                    }
-
-                    AiAdvisorService.SaveApiKey(apiKey);
-                    PrintColored("  API key saved!\n", ConsoleColor.Green);
-                }
-
+                string apiKey = AiAdvisorService.LoadApiKey();
                 _aiService = new AiAdvisorService(apiKey);
             }
 
