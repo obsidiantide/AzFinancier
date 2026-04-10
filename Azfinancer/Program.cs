@@ -6,8 +6,9 @@ namespace Azfinancer
     internal class Program
     {
         private static TransactionService _service = new();
+        private static AiAdvisorService? _aiService;
 
-        static void Main(string[] args)
+        static async Task Main(string[] args)
         {
             Console.Title = "AzFinancier - Personal Finance Tracker";
             bool running = true;
@@ -40,6 +41,9 @@ namespace Azfinancer
                     case "7":
                         FilterTransactions();
                         break;
+                    case "8":
+                        await AiAdvisorMenu();
+                        break;
                     case "0":
                         running = false;
                         PrintColored("\n  Goodbye! Stay financially smart.\n", ConsoleColor.Cyan);
@@ -64,6 +68,7 @@ namespace Azfinancer
             PrintColored("  ║  5. View Summary by Category         ║", ConsoleColor.Magenta);
             PrintColored("  ║  6. Delete Transaction               ║", ConsoleColor.DarkRed);
             PrintColored("  ║  7. Filter Transactions              ║", ConsoleColor.DarkYellow);
+            PrintColored("  ║  8. AI Financial Advisor             ║", ConsoleColor.Blue);
             PrintColored("  ║  0. Exit                             ║", ConsoleColor.Gray);
             PrintColored("  ╚══════════════════════════════════════╝", ConsoleColor.DarkCyan);
             Console.Write("\n  Select an option: ");
@@ -76,6 +81,7 @@ namespace Azfinancer
 
             PrintColored($"\n  --- Add {label} ---", color);
 
+            // Show categories
             Category[] categories = type == TransactionType.Income
                 ? new[] { Category.Salary, Category.Freelance, Category.Investment, Category.Gift, Category.OtherIncome }
                 : new[] { Category.Food, Category.Transport, Category.Housing, Category.Utilities,
@@ -290,6 +296,108 @@ namespace Azfinancer
                 PrintColored($"  [{t.Date:yyyy-MM-dd}] {sign}${t.Amount:F2} | {t.Category,-16} | {t.Description}", c);
             }
             Console.WriteLine($"\n  Found: {transactions.Count} transaction(s)");
+        }
+
+        static async Task AiAdvisorMenu()
+        {
+            if (_aiService == null)
+            {
+                string? apiKey = AiAdvisorService.LoadApiKey();
+
+                if (string.IsNullOrWhiteSpace(apiKey))
+                {
+                    PrintColored("\n  --- AI Advisor Setup ---", ConsoleColor.Blue);
+                    PrintColored("  To use the AI Advisor, you need a Groq API key.", ConsoleColor.White);
+                    PrintColored("  Get one free at: https://console.groq.com/keys\n", ConsoleColor.DarkGray);
+                    Console.Write("  Enter your Groq API key: ");
+                    apiKey = Console.ReadLine()?.Trim();
+
+                    if (string.IsNullOrWhiteSpace(apiKey))
+                    {
+                        PrintColored("  No API key provided. Returning to menu.", ConsoleColor.Red);
+                        return;
+                    }
+
+                    AiAdvisorService.SaveApiKey(apiKey);
+                    PrintColored("  API key saved!\n", ConsoleColor.Green);
+                }
+
+                _aiService = new AiAdvisorService(apiKey);
+            }
+
+            bool inAiMenu = true;
+            while (inAiMenu)
+            {
+                Console.WriteLine();
+                PrintColored("  ╔══════════════════════════════════════╗", ConsoleColor.Blue);
+                PrintColored("  ║       AI Financial Advisor           ║", ConsoleColor.Blue);
+                PrintColored("  ╠══════════════════════════════════════╣", ConsoleColor.Blue);
+                PrintColored("  ║  1. Ask a financial question         ║", ConsoleColor.Cyan);
+                PrintColored("  ║  2. Get budget plan                  ║", ConsoleColor.Cyan);
+                PrintColored("  ║  3. Get savings tips                 ║", ConsoleColor.Cyan);
+                PrintColored("  ║  4. Spending analysis                ║", ConsoleColor.Cyan);
+                PrintColored("  ║  5. Reset API key                    ║", ConsoleColor.DarkGray);
+                PrintColored("  ║  0. Back to main menu                ║", ConsoleColor.Gray);
+                PrintColored("  ╚══════════════════════════════════════╝", ConsoleColor.Blue);
+                Console.Write("\n  Select an option: ");
+
+                string? choice = Console.ReadLine()?.Trim();
+
+                switch (choice)
+                {
+                    case "1":
+                        Console.Write("\n  Your question: ");
+                        string? question = Console.ReadLine()?.Trim();
+                        if (!string.IsNullOrWhiteSpace(question))
+                        {
+                            PrintColored("\n  Thinking...", ConsoleColor.DarkGray);
+                            string answer = await _aiService.GetFinancialAdviceAsync(question, _service);
+                            PrintColored("\n  --- AI Advisor ---", ConsoleColor.Blue);
+                            PrintColored($"  {answer}", ConsoleColor.White);
+                        }
+                        break;
+
+                    case "2":
+                        PrintColored("\n  Generating budget plan...", ConsoleColor.DarkGray);
+                        string budget = await _aiService.GetBudgetPlanAsync(_service);
+                        PrintColored("\n  --- Budget Plan ---", ConsoleColor.Blue);
+                        PrintColored($"  {budget}", ConsoleColor.White);
+                        break;
+
+                    case "3":
+                        PrintColored("\n  Generating savings tips...", ConsoleColor.DarkGray);
+                        string tips = await _aiService.GetSavingsTipsAsync(_service);
+                        PrintColored("\n  --- Savings Tips ---", ConsoleColor.Blue);
+                        PrintColored($"  {tips}", ConsoleColor.White);
+                        break;
+
+                    case "4":
+                        PrintColored("\n  Analyzing spending...", ConsoleColor.DarkGray);
+                        string analysis = await _aiService.GetSpendingAnalysisAsync(_service);
+                        PrintColored("\n  --- Spending Analysis ---", ConsoleColor.Blue);
+                        PrintColored($"  {analysis}", ConsoleColor.White);
+                        break;
+
+                    case "5":
+                        Console.Write("\n  Enter new Groq API key: ");
+                        string? newKey = Console.ReadLine()?.Trim();
+                        if (!string.IsNullOrWhiteSpace(newKey))
+                        {
+                            AiAdvisorService.SaveApiKey(newKey);
+                            _aiService = new AiAdvisorService(newKey);
+                            PrintColored("  API key updated!", ConsoleColor.Green);
+                        }
+                        break;
+
+                    case "0":
+                        inAiMenu = false;
+                        break;
+
+                    default:
+                        PrintColored("  Invalid option.", ConsoleColor.Red);
+                        break;
+                }
+            }
         }
 
         static void PrintColored(string text, ConsoleColor color)
