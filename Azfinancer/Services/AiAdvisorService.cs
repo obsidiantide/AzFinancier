@@ -1,6 +1,4 @@
-using System.Text;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Azfinancer.Models;
 
 namespace Azfinancer.Services
@@ -9,188 +7,107 @@ namespace Azfinancer.Services
     {
         private readonly string _apiKey;
         private readonly HttpClient _httpClient;
-        private const string GroqApiUrl = "https://api.groq.com/openai/v1/chat/completions";
-        private const string Model = "llama-3.1-8b-instant";
-
-        private static readonly JsonSerializerOptions JsonOptions = new()
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
-            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-        };
 
         public AiAdvisorService(string apiKey)
         {
             _apiKey = apiKey;
             _httpClient = new HttpClient();
-            _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiKey}");
+            _httpClient.DefaultRequestHeaders.Add("Authorization", "Bearer " + apiKey);
         }
 
-        public async Task<string> GetFinancialAdviceAsync(string userQuestion, TransactionService transactionService)
+        public async Task<string> AskAI(string question, TransactionService service)
         {
-            string context = BuildFinancialContext(transactionService);
-            string systemPrompt = BuildSystemPrompt(context);
+            string context = GetMoneyInfo(service);
+            string prompt = "You are a finance advisor. User data:\n" + context + "\n\nUser question: " + question;
 
-            var requestBody = new
-            {
-                model = Model,
-                messages = new[]
-                {
-                    new { role = "system", content = systemPrompt },
-                    new { role = "user", content = userQuestion }
-                },
-                temperature = 0.7,
-                max_tokens = 1024
-            };
+            string jsonRequest = "{"
+                + '"' + "model" + '"' + ":" + '"' + "llama-3.1-8b-instant" + '"' + ","
+                + '"' + "messages" + '"' + ":[{"
+                + '"' + "role" + '"' + ":" + '"' + "system" + '"' + ","
+                + '"' + "content" + '"' + ":" + '"' + "You are a helpful finance advisor. Keep answers short and simple." + '"'
+                + "},{"
+                + '"' + "role" + '"' + ":" + '"' + "user" + '"' + ","
+                + '"' + "content" + '"' + ":" + '"' + EscapeJson(prompt) + '"'
+                + "}],"
+                + '"' + "max_tokens" + '"' + ":500"
+                + "}";
 
             try
             {
-                string jsonBody = JsonSerializer.Serialize(requestBody, JsonOptions);
-                var content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
-
-                var response = await _httpClient.PostAsync(GroqApiUrl, content);
-                string responseBody = await response.Content.ReadAsStringAsync();
+                var content = new StringContent(jsonRequest, System.Text.Encoding.UTF8, "application/json");
+                var response = await _httpClient.PostAsync("https://api.groq.com/openai/v1/chat/completions", content);
+                string responseText = await response.Content.ReadAsStringAsync();
 
                 if (!response.IsSuccessStatusCode)
-                {
-                    return $"[API Error {(int)response.StatusCode}]: Unable to get AI advice. Please check your API key.";
-                }
+                    return "API Error: " + (int)response.StatusCode;
 
-                using var doc = JsonDocument.Parse(responseBody);
-                var messageContent = doc.RootElement
+                using var doc = JsonDocument.Parse(responseText);
+                string answer = doc.RootElement
                     .GetProperty("choices")[0]
                     .GetProperty("message")
                     .GetProperty("content")
-                    .GetString();
+                    .GetString() ?? "No answer";
 
-                return messageContent ?? "No response received from AI.";
-            }
-            catch (HttpRequestException ex)
-            {
-                return $"[Network Error]: {ex.Message}";
+                return answer;
             }
             catch (Exception ex)
             {
-                return $"[Error]: {ex.Message}";
+                return "Error: " + ex.Message;
             }
         }
 
-        public async Task<string> GetBudgetPlanAsync(TransactionService transactionService)
+        public async Task<string> GetBudgetPlan(TransactionService service)
         {
-            string question = "Based on my financial data, create a simple monthly budget plan. " +
-                              "Suggest how I should allocate my income across different categories. " +
-                              "Include specific dollar amounts and percentages.";
-            return await GetFinancialAdviceAsync(question, transactionService);
+            return await AskAI("Create a simple monthly budget plan based on my data.", service);
         }
 
-        public async Task<string> GetSavingsTipsAsync(TransactionService transactionService)
+        public async Task<string> GetSavingsTips(TransactionService service)
         {
-            string question = "Analyze my spending patterns and give me 5 practical tips to save more money. " +
-                              "Be specific based on my actual spending categories.";
-            return await GetFinancialAdviceAsync(question, transactionService);
+            return await AskAI("Give me 3 tips to save money based on my spending.", service);
         }
 
-        public async Task<string> GetSpendingAnalysisAsync(TransactionService transactionService)
+        public async Task<string> GetAnalysis(TransactionService service)
         {
-            string question = "Give me a detailed analysis of my spending habits. " +
-                              "What am I spending too much on? Where am I doing well? " +
-                              "What changes would have the biggest impact?";
-            return await GetFinancialAdviceAsync(question, transactionService);
+            return await AskAI("Briefly analyze my spending. What should I change?", service);
         }
 
-        private string BuildFinancialContext(TransactionService transactionService)
+        private string GetMoneyInfo(TransactionService service)
         {
-            var sb = new StringBuilder();
-            decimal balance = transactionService.GetBalance();
-            decimal totalIncome = transactionService.GetTotalIncome();
-            decimal totalExpenses = transactionService.GetTotalExpenses();
-            int count = transactionService.GetTransactionCount();
+            decimal income = service.GetTotalIncome();
+            decimal expenses = service.GetTotalExpenses();
+            decimal balance = service.GetBalance();
 
-            sb.AppendLine($"Total transactions: {count}");
-            sb.AppendLine($"Total income: ${totalIncome:F2}");
-            sb.AppendLine($"Total expenses: ${totalExpenses:F2}");
-            sb.AppendLine($"Net balance: ${balance:F2}");
+            string info = "Income: $" + income + ", Expenses: $" + expenses + ", Balance: $" + balance + "\n";
 
-            var expensesByCategory = transactionService.GetExpensesByCategory();
-            if (expensesByCategory.Count > 0)
+            var expByCat = service.GetExpensesByCategory();
+            if (expByCat.Count > 0)
             {
-                sb.AppendLine("\nExpenses by category:");
-                foreach (var kvp in expensesByCategory.OrderByDescending(x => x.Value))
+                info += "Expenses by category:\n";
+                foreach (var item in expByCat)
                 {
-                    double pct = totalExpenses > 0 ? (double)(kvp.Value / totalExpenses * 100) : 0;
-                    sb.AppendLine($"  - {kvp.Key}: ${kvp.Value:F2} ({pct:F1}%)");
+                    info += "- " + item.Key + ": $" + item.Value + "\n";
                 }
             }
 
-            var incomeByCategory = transactionService.GetIncomeByCategory();
-            if (incomeByCategory.Count > 0)
-            {
-                sb.AppendLine("\nIncome by category:");
-                foreach (var kvp in incomeByCategory.OrderByDescending(x => x.Value))
-                {
-                    sb.AppendLine($"  - {kvp.Key}: ${kvp.Value:F2}");
-                }
-            }
-
-            var recent = transactionService.GetAllTransactions().Take(10).ToList();
-            if (recent.Count > 0)
-            {
-                sb.AppendLine("\nRecent transactions (last 10):");
-                foreach (var t in recent)
-                {
-                    string sign = t.Type == TransactionType.Income ? "+" : "-";
-                    sb.AppendLine($"  [{t.Date:yyyy-MM-dd}] {sign}${t.Amount:F2} | {t.Category} | {t.Description}");
-                }
-            }
-
-            return sb.ToString();
+            return info;
         }
 
-        private string BuildSystemPrompt(string financialContext)
+        private string EscapeJson(string text)
         {
-            return $@"You are AzFinancier AI Advisor — a friendly, professional personal finance assistant.
-You help users improve their financial literacy and make better money decisions.
-
-The user's current financial data:
-{financialContext}
-
-Guidelines:
-- Give practical, actionable advice
-- Use the user's actual financial data when available
-- Be encouraging but honest
-- Keep responses concise (under 300 words)
-- Use simple language, avoid jargon
-- If the user has no data yet, give general financial literacy tips
-- Format your response with clear structure (numbered lists, bullet points)";
+            return text.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\n", "\\n").Replace("\r", "");
         }
-
-        private const string DefaultApiKey = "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";
 
         public static string LoadApiKey()
         {
-            string configPath = "groq_config.json";
-            if (File.Exists(configPath))
-            {
-                try
-                {
-                    string json = File.ReadAllText(configPath);
-                    using var doc = JsonDocument.Parse(json);
-                    var key = doc.RootElement.GetProperty("api_key").GetString();
-                    if (!string.IsNullOrWhiteSpace(key)) return key;
-                }
-                catch { }
-            }
-
-            string? envKey = Environment.GetEnvironmentVariable("GROQ_API_KEY");
-            if (!string.IsNullOrWhiteSpace(envKey))
-                return envKey;
-
-            return DefaultApiKey;
+            string path = "apikey.txt";
+            if (File.Exists(path))
+                return File.ReadAllText(path).Trim();
+            return "";
         }
 
-        public static void SaveApiKey(string apiKey)
+        public static void SaveApiKey(string key)
         {
-            string json = JsonSerializer.Serialize(new { api_key = apiKey }, new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText("groq_config.json", json);
+            File.WriteAllText("apikey.txt", key);
         }
     }
 }

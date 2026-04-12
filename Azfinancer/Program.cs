@@ -332,7 +332,7 @@ namespace Azfinancer
                         if (!string.IsNullOrWhiteSpace(question))
                         {
                             PrintColored("\n  Thinking...", ConsoleColor.DarkGray);
-                            string answer = await _aiService.GetFinancialAdviceAsync(question, _service);
+                            string answer = await _aiService.AskAI(question, _service);
                             PrintColored("\n  --- AI Advisor ---", ConsoleColor.Blue);
                             PrintColored($"  {answer}", ConsoleColor.White);
                         }
@@ -340,21 +340,21 @@ namespace Azfinancer
 
                     case "2":
                         PrintColored("\n  Generating budget plan...", ConsoleColor.DarkGray);
-                        string budget = await _aiService.GetBudgetPlanAsync(_service);
+                        string budget = await _aiService.GetBudgetPlan(_service);
                         PrintColored("\n  --- Budget Plan ---", ConsoleColor.Blue);
                         PrintColored($"  {budget}", ConsoleColor.White);
                         break;
 
                     case "3":
                         PrintColored("\n  Generating savings tips...", ConsoleColor.DarkGray);
-                        string tips = await _aiService.GetSavingsTipsAsync(_service);
+                        string tips = await _aiService.GetSavingsTips(_service);
                         PrintColored("\n  --- Savings Tips ---", ConsoleColor.Blue);
                         PrintColored($"  {tips}", ConsoleColor.White);
                         break;
 
                     case "4":
                         PrintColored("\n  Analyzing spending...", ConsoleColor.DarkGray);
-                        string analysis = await _aiService.GetSpendingAnalysisAsync(_service);
+                        string analysis = await _aiService.GetAnalysis(_service);
                         PrintColored("\n  --- Spending Analysis ---", ConsoleColor.Blue);
                         PrintColored($"  {analysis}", ConsoleColor.White);
                         break;
