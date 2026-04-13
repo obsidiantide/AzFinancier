@@ -5,13 +5,14 @@
 
 <br/>
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=18&duration=2000&pause=500&color=8B5CF6&center=true&vCenter=true&width=500&lines=Track+your+money.+Get+AI+advice.+Stay+smart." alt="Tagline" />
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=18&duration=2000&pause=500&color=8B5CF6&center=true&vCenter=true&width=550&lines=Track+money.+Set+limits.+Get+AI+advice.+Export+reports." alt="Tagline" />
 
 <br/><br/>
 
 <!-- Badges -->
 [![.NET](https://img.shields.io/badge/.NET_10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white)](https://learn.microsoft.com/en-us/dotnet/csharp/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 [![Groq](https://img.shields.io/badge/Groq_AI-F55036?style=for-the-badge&logo=probot&logoColor=white)](https://groq.com/)
 [![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
@@ -26,9 +27,9 @@
 
 ## 🎯 About
 
-**AzFinancier** is a console application for personal finance management built with **C#** and **.NET 10**. It helps you track income and expenses, analyze your budget with visual charts, and get personalized financial advice powered by **Groq AI**.
+**AzFinancier** is a feature-rich console application for personal finance management built with **C#** and **.NET 10**. Track income and expenses in multiple currencies (**AZN ₼**, **USD $**, **EUR €**), set budget limits, generate monthly reports, export data to CSV, and get personalized financial advice powered by **Groq AI** — all stored locally in an **SQLite** database.
 
-> 💡 All data is stored locally in `transactions.json` — your finances stay private.
+> 💡 All data is stored locally in `azfinancier.db` — your finances stay private.
 
 ---
 
@@ -40,10 +41,12 @@
 
 ### 💰 Core Finance
 - ➕ Add **income** and **expense** transactions
-- 📋 View all transactions in a colored table
-- 💵 Check **balance** (income vs expenses)
+- � Multi-currency support: **AZN ₼ / USD $ / EUR €**
+- �📋 View all transactions in a colored table
+- ✏️ **Edit** existing transactions
 - 🗑️ Delete transactions
-- 📁 Auto-save to JSON file
+- � Check **balance** overview
+- 🗄️ **SQLite** database storage
 
 </td>
 <td width="50%">
@@ -51,9 +54,11 @@
 ### 🤖 AI & Analytics
 - 🧠 **AI Financial Advisor** (Groq API)
 - 📊 **Category summaries** with bar charts
-- 🔍 **Filter** by type or date range
-- 💡 Get **budget plans** and **savings tips**
-- 📈 **Spending analysis** with recommendations
+- 🔍 **Filter** by type, date range, or **search** by keyword
+- � **Monthly reports** with top expenses
+- 🎯 **Budget limits** with overspending warnings
+- 📁 **Export to CSV** for Excel
+- 💡 Budget plans, savings tips, spending analysis
 
 </td>
 </tr>
@@ -64,19 +69,25 @@
 ## 🖥️ Menu Preview
 
 ```
-  ╔══════════════════════════════════════╗
-  ║       AzFinancier - Main Menu        ║
-  ╠══════════════════════════════════════╣
-  ║  1. Add Income                       ║
-  ║  2. Add Expense                      ║
-  ║  3. View Transactions                ║
-  ║  4. View Balance                     ║
-  ║  5. View Summary by Category         ║
-  ║  6. Delete Transaction               ║
-  ║  7. Filter Transactions              ║
-  ║  8. AI Financial Advisor             ║
-  ║  0. Exit                             ║
-  ╚══════════════════════════════════════╝
+  ╔════════════════════════════════════════════╗
+  ║           AzFinancier - Main Menu          ║
+  ╠════════════════════════════════════════════╣
+  ║                                            ║
+  ║   1.  ➕  Add Income                       ║
+  ║   2.  ➖  Add Expense                      ║
+  ║   3.  📋  View Transactions                ║
+  ║   4.  💰  View Balance                     ║
+  ║   5.  📊  Summary by Category              ║
+  ║   6.  ✏️   Edit Transaction                 ║
+  ║   7.  🗑️   Delete Transaction               ║
+  ║   8.  🔍  Filter & Search                  ║
+  ║   9.  📅  Monthly Report                   ║
+  ║  10.  🎯  Budget Limits                    ║
+  ║  11.  📁  Export to CSV                    ║
+  ║  12.  🤖  AI Financial Advisor             ║
+  ║   0.  🚪  Exit                             ║
+  ║                                            ║
+  ╚════════════════════════════════════════════╝
 ```
 
 ---
@@ -118,6 +129,32 @@
 
 ---
 
+## 🎯 Budget Limits
+
+Set spending limits per category and get automatic warnings:
+
+| Status | Meaning |
+|--------|---------|
+| ✅ **OK** | Under 80% of limit |
+| ⚡ **Warning** | Between 80–100% of limit |
+| ⚠️ **OVER!** | Limit exceeded |
+
+Warnings appear both in the **Summary** view and immediately after adding an expense.
+
+---
+
+## 💱 Multi-Currency
+
+Every transaction can be in one of three currencies:
+
+| Code | Symbol | Name |
+|------|--------|------|
+| AZN | ₼ | Azerbaijani Manat (default) |
+| USD | $ | US Dollar |
+| EUR | € | Euro |
+
+---
+
 ## 🤖 AI Advisor
 
 The built-in AI advisor connects to **Groq API** using the `llama-3.1-8b-instant` model.
@@ -149,7 +186,10 @@ git clone https://github.com/Mister-Robot-Cat/AzFinancier.git
 # 2. Navigate to the project
 cd AzFinancier
 
-# 3. Run the application
+# 3. Restore dependencies
+dotnet restore
+
+# 4. Run the application
 dotnet run --project Azfinancer
 ```
 
@@ -157,7 +197,7 @@ dotnet run --project Azfinancer
 
 1. Go to [console.groq.com](https://console.groq.com/) and create a free account
 2. Generate an API key
-3. In the app, go to **Menu → 8 → 5** and paste your key
+3. In the app, go to **Menu → 12** and the app will prompt you for the key
 
 ---
 
@@ -169,41 +209,50 @@ AzFinancier/
 ├── 📄 Azfinancer.sln                  # Solution file
 │
 └── 📂 Azfinancer/
-    ├── 📄 Azfinancer.csproj           # Project configuration (.NET 10)
-    ├── 📄 Program.cs                  # Entry point & console UI
+    ├── 📄 Azfinancer.csproj           # Project config (.NET 10 + SQLite)
+    ├── 📄 Program.cs                  # Entry point & console UI (12 features)
     │
     ├── 📂 Models/
-    │   ├── 📄 Transaction.cs          # Transaction model (Id, Amount, Date...)
+    │   ├── 📄 Transaction.cs          # Transaction model + currency symbol
     │   ├── 📄 TransactionType.cs      # Enum: Income, Expense
-    │   └── 📄 Category.cs             # Enum: Salary, Food, Transport...
+    │   ├── 📄 Category.cs             # Enum: Salary, Food, Transport...
+    │   ├── 📄 Currency.cs             # Enum: AZN, USD, EUR
+    │   └── � BudgetLimit.cs          # Budget limit per category
     │
-    └── 📂 Services/
-        ├── 📄 TransactionService.cs   # CRUD operations, filtering, statistics
+    └── �📂 Services/
+        ├── 📄 TransactionService.cs   # SQLite CRUD, limits, CSV, reports
         └── 📄 AiAdvisorService.cs     # Groq API integration
 ```
 
 ---
 
-## 💾 Data Storage
+## �️ Data Storage
 
-Transactions are saved locally in `transactions.json`:
+Transactions and budget limits are stored in a local **SQLite** database (`azfinancier.db`):
 
-```json
-[
-  {
-    "Id": "a1b2c3d4-...",
-    "Type": 1,
-    "Category": 5,
-    "Amount": 42.50,
-    "Description": "Groceries",
-    "Date": "2026-04-13T10:30:00"
-  }
-]
+```sql
+-- Transactions table
+CREATE TABLE Transactions (
+    Id TEXT PRIMARY KEY,
+    Type INTEGER NOT NULL,        -- 0=Income, 1=Expense
+    Category INTEGER NOT NULL,
+    Amount REAL NOT NULL,
+    Currency INTEGER NOT NULL,    -- 0=AZN, 1=USD, 2=EUR
+    Description TEXT NOT NULL,
+    Date TEXT NOT NULL
+);
+
+-- Budget limits table
+CREATE TABLE BudgetLimits (
+    Category INTEGER PRIMARY KEY,
+    LimitAmount REAL NOT NULL
+);
 ```
 
-- ✅ File is created automatically on first transaction
+- ✅ Database is created automatically on first launch
 - ✅ Data persists between sessions
-- ✅ No database required
+- ✅ No external database server needed
+- ✅ Auto-migration for existing databases
 
 ---
 
@@ -215,7 +264,7 @@ Transactions are saved locally in `transactions.json`:
 |:---:|:---:|
 | ![.NET](https://img.shields.io/badge/.NET_10-512BD4?style=flat-square&logo=dotnet&logoColor=white) | Runtime platform |
 | ![C#](https://img.shields.io/badge/C%23-239120?style=flat-square&logo=csharp&logoColor=white) | Programming language |
-| ![JSON](https://img.shields.io/badge/JSON-000000?style=flat-square&logo=json&logoColor=white) | Data storage |
+| ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white) | Database |
 | ![Groq](https://img.shields.io/badge/Groq_API-F55036?style=flat-square&logo=probot&logoColor=white) | AI advisor |
 
 </div>
@@ -225,15 +274,20 @@ Transactions are saved locally in `transactions.json`:
 ## 🗺️ Roadmap
 
 - [x] Income & expense tracking
-- [x] JSON file storage
-- [x] Category summaries with charts
+- [x] SQLite database storage
+- [x] Category summaries with bar charts
 - [x] Date & type filtering
 - [x] AI financial advisor
-- [ ] Export to CSV
-- [ ] Monthly reports
-- [ ] Budget limits per category
-- [ ] Multi-currency support (AZN)
+- [x] Multi-currency support (AZN ₼ / USD $ / EUR €)
+- [x] Edit transactions
+- [x] Search by description
+- [x] Monthly reports
+- [x] Budget limits per category
+- [x] Export to CSV
+- [x] Welcome screen with balance overview
 - [ ] Recurring transactions
+- [ ] Currency conversion rates
+- [ ] Password protection
 
 ---
 
