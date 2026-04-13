@@ -1,135 +1,193 @@
-using System.Text.Json;
+using Microsoft.Data.Sqlite;
 using Azfinancer.Models;
 
 namespace Azfinancer.Services
 {
     public class TransactionService
     {
-        private readonly string _filePath;
-        private List<Transaction> _transactions;
+        private readonly string _connectionString;
 
-        private static readonly JsonSerializerOptions JsonOptions = new()
+        public TransactionService(string dbPath = "azfinancier.db")
         {
-            WriteIndented = true
-        };
+            _connectionString = "Data Source=" + dbPath;
+            CreateTable();
+        }
 
-        public TransactionService(string filePath = "transactions.json")
+        private void CreateTable()
         {
-            _filePath = filePath;
-            _transactions = LoadFromFile();
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = @"
+                CREATE TABLE IF NOT EXISTS Transactions (
+                    Id TEXT PRIMARY KEY,
+                    Type INTEGER NOT NULL,
+                    Category INTEGER NOT NULL,
+                    Amount REAL NOT NULL,
+                    Description TEXT NOT NULL,
+                    Date TEXT NOT NULL
+                )";
+            command.ExecuteNonQuery();
         }
 
         public void AddTransaction(Transaction transaction)
         {
-            _transactions.Add(transaction);
-            SaveToFile();
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = @"
+                INSERT INTO Transactions (Id, Type, Category, Amount, Description, Date)
+                VALUES ($id, $type, $category, $amount, $description, $date)";
+
+            command.Parameters.AddWithValue("$id", transaction.Id.ToString());
+            command.Parameters.AddWithValue("$type", (int)transaction.Type);
+            command.Parameters.AddWithValue("$category", (int)transaction.Category);
+            command.Parameters.AddWithValue("$amount", (double)transaction.Amount);
+            command.Parameters.AddWithValue("$description", transaction.Description);
+            command.Parameters.AddWithValue("$date", transaction.Date.ToString("o"));
+
+            command.ExecuteNonQuery();
         }
 
         public bool RemoveTransaction(Guid id)
         {
-            var transaction = _transactions.FirstOrDefault(t => t.Id == id);
-            if (transaction == null) return false;
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
 
-            _transactions.Remove(transaction);
-            SaveToFile();
-            return true;
+            var command = connection.CreateCommand();
+            command.CommandText = "DELETE FROM Transactions WHERE Id = $id";
+            command.Parameters.AddWithValue("$id", id.ToString());
+
+            return command.ExecuteNonQuery() > 0;
         }
 
         public List<Transaction> GetAllTransactions()
         {
-            return _transactions.OrderByDescending(t => t.Date).ToList();
+            return ReadTransactions("SELECT * FROM Transactions ORDER BY Date DESC");
         }
 
         public List<Transaction> GetTransactionsByType(TransactionType type)
         {
-            return _transactions
-                .Where(t => t.Type == type)
-                .OrderByDescending(t => t.Date)
-                .ToList();
+            return ReadTransactions(
+                "SELECT * FROM Transactions WHERE Type = $type ORDER BY Date DESC",
+                ("$type", (int)type));
         }
 
         public List<Transaction> GetTransactionsByCategory(Category category)
         {
-            return _transactions
-                .Where(t => t.Category == category)
-                .OrderByDescending(t => t.Date)
-                .ToList();
+            return ReadTransactions(
+                "SELECT * FROM Transactions WHERE Category = $category ORDER BY Date DESC",
+                ("$category", (int)category));
         }
 
         public List<Transaction> GetTransactionsByDateRange(DateTime from, DateTime to)
         {
-            return _transactions
-                .Where(t => t.Date >= from && t.Date <= to)
-                .OrderByDescending(t => t.Date)
-                .ToList();
+            return ReadTransactions(
+                "SELECT * FROM Transactions WHERE Date >= $from AND Date <= $to ORDER BY Date DESC",
+                ("$from", from.ToString("o")),
+                ("$to", to.ToString("o")));
         }
 
         public decimal GetBalance()
         {
-            decimal income = _transactions
-                .Where(t => t.Type == TransactionType.Income)
-                .Sum(t => t.Amount);
-
-            decimal expense = _transactions
-                .Where(t => t.Type == TransactionType.Expense)
-                .Sum(t => t.Amount);
-
-            return income - expense;
+            return GetTotalIncome() - GetTotalExpenses();
         }
 
         public decimal GetTotalIncome()
         {
-            return _transactions
-                .Where(t => t.Type == TransactionType.Income)
-                .Sum(t => t.Amount);
+            return GetSum((int)TransactionType.Income);
         }
 
         public decimal GetTotalExpenses()
         {
-            return _transactions
-                .Where(t => t.Type == TransactionType.Expense)
-                .Sum(t => t.Amount);
+            return GetSum((int)TransactionType.Expense);
         }
 
         public Dictionary<Category, decimal> GetExpensesByCategory()
         {
-            return _transactions
-                .Where(t => t.Type == TransactionType.Expense)
-                .GroupBy(t => t.Category)
-                .ToDictionary(g => g.Key, g => g.Sum(t => t.Amount));
+            return GetSumByCategory((int)TransactionType.Expense);
         }
 
         public Dictionary<Category, decimal> GetIncomeByCategory()
         {
-            return _transactions
-                .Where(t => t.Type == TransactionType.Income)
-                .GroupBy(t => t.Category)
-                .ToDictionary(g => g.Key, g => g.Sum(t => t.Amount));
+            return GetSumByCategory((int)TransactionType.Income);
         }
 
-        public int GetTransactionCount() => _transactions.Count;
-
-        private List<Transaction> LoadFromFile()
+        public int GetTransactionCount()
         {
-            if (!File.Exists(_filePath))
-                return new List<Transaction>();
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
 
-            try
-            {
-                string json = File.ReadAllText(_filePath);
-                return JsonSerializer.Deserialize<List<Transaction>>(json, JsonOptions)
-                       ?? new List<Transaction>();
-            }
-            catch
-            {
-                return new List<Transaction>();
-            }
+            var command = connection.CreateCommand();
+            command.CommandText = "SELECT COUNT(*) FROM Transactions";
+            return Convert.ToInt32(command.ExecuteScalar());
         }
 
-        private void SaveToFile()
+        private decimal GetSum(int type)
         {
-            string json = JsonSerializer.Serialize(_transactions, JsonOptions);
-            File.WriteAllText(_filePath, json);
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = "SELECT COALESCE(SUM(Amount), 0) FROM Transactions WHERE Type = $type";
+            command.Parameters.AddWithValue("$type", type);
+
+            return Convert.ToDecimal(command.ExecuteScalar());
+        }
+
+        private Dictionary<Category, decimal> GetSumByCategory(int type)
+        {
+            var result = new Dictionary<Category, decimal>();
+
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = "SELECT Category, SUM(Amount) FROM Transactions WHERE Type = $type GROUP BY Category";
+            command.Parameters.AddWithValue("$type", type);
+
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                var category = (Category)reader.GetInt32(0);
+                var amount = Convert.ToDecimal(reader.GetDouble(1));
+                result[category] = amount;
+            }
+
+            return result;
+        }
+
+        private List<Transaction> ReadTransactions(string sql, params (string name, object value)[] parameters)
+        {
+            var list = new List<Transaction>();
+
+            using var connection = new SqliteConnection(_connectionString);
+            connection.Open();
+
+            var command = connection.CreateCommand();
+            command.CommandText = sql;
+
+            foreach (var (name, value) in parameters)
+            {
+                command.Parameters.AddWithValue(name, value);
+            }
+
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                var transaction = new Transaction();
+                transaction.Id = Guid.Parse(reader.GetString(0));
+                transaction.Type = (TransactionType)reader.GetInt32(1);
+                transaction.Category = (Category)reader.GetInt32(2);
+                transaction.Amount = Convert.ToDecimal(reader.GetDouble(3));
+                transaction.Description = reader.GetString(4);
+                transaction.Date = DateTime.Parse(reader.GetString(5));
+                list.Add(transaction);
+            }
+
+            return list;
         }
     }
 }
