@@ -15,15 +15,13 @@ namespace Azfinancer.Services
 
         public async Task<string> AskAI(string question, TransactionService service)
         {
-            string userPrompt = "User data:\n" + GetMoneyInfo(service) + "\nQuestion: " + question;
-
             var request = new
             {
                 model = "llama-3.1-8b-instant",
                 messages = new[]
                 {
                     new { role = "system", content = "You are a helpful finance advisor. Keep answers short and simple." },
-                    new { role = "user", content = userPrompt }
+                    new { role = "user", content = "User data:\n" + GetMoneyInfo(service) + "\nQuestion: " + question }
                 },
                 max_tokens = 500
             };
