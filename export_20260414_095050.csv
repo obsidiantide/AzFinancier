@@ -1,0 +1,6 @@
+Date,Type,Category,Amount,Currency,Description
+2026-04-14,Income,Salary,350.00,AZN,"Maas"
+2026-04-14,Expense,Food,15.00,USD,"1"
+2026-04-14,Expense,Food,333.00,AZN,""
+2026-04-14,Expense,Food,200.00,USD,""
+2026-04-14,Income,Salary,2.00,EUR,"1"

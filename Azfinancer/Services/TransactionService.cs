@@ -259,5 +259,64 @@ namespace Azfinancer.Services
             }
             return list;
         }
+
+        // ---- Data Management ----
+
+        public void DeleteAllTransactions()
+        {
+            using var conn = Open();
+            var cmd = conn.CreateCommand();
+            cmd.CommandText = "DELETE FROM Transactions";
+            cmd.ExecuteNonQuery();
+        }
+
+        public void ClearAllBudgetLimits()
+        {
+            using var conn = Open();
+            var cmd = conn.CreateCommand();
+            cmd.CommandText = "DELETE FROM BudgetLimits";
+            cmd.ExecuteNonQuery();
+        }
+
+        public void ResetDatabase()
+        {
+            using var conn = Open();
+            var cmd = conn.CreateCommand();
+            cmd.CommandText = @"
+                DELETE FROM Transactions;
+                DELETE FROM BudgetLimits;
+                DELETE FROM sqlite_sequence WHERE name='Transactions';
+                DELETE FROM sqlite_sequence WHERE name='BudgetLimits';";
+            cmd.ExecuteNonQuery();
+        }
+
+        public (int TransactionCount, decimal TotalIncome, decimal TotalExpenses, decimal Balance, double DatabaseSizeKB, DateTime? FirstTransactionDate, DateTime? LastTransactionDate) GetDatabaseInfo()
+        {
+            int count = GetTransactionCount();
+            decimal income = GetTotalIncome();
+            decimal expenses = GetTotalExpenses();
+            decimal balance = income - expenses;
+
+            double sizeKB = 0;
+            if (File.Exists(_dbPath))
+                sizeKB = new FileInfo(_dbPath).Length / 1024.0;
+
+            DateTime? firstDate = null;
+            DateTime? lastDate = null;
+
+            using var conn = Open();
+            var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT MIN(Date), MAX(Date) FROM Transactions";
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                if (!reader.IsDBNull(0))
+                    firstDate = DateTime.Parse(reader.GetString(0));
+                if (!reader.IsDBNull(1))
+                    lastDate = DateTime.Parse(reader.GetString(1));
+            }
+
+            return (count, income, expenses, balance, sizeKB, firstDate, lastDate);
+        }
     }
 }

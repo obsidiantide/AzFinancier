@@ -13,6 +13,7 @@ namespace Azfinancer
             Console.OutputEncoding = System.Text.Encoding.UTF8;
             Console.Title = "AzFinancier";
 
+            ShowCodeAcademy3D();
             ShowAsciiAnimation();
 
             Console.Clear();
@@ -28,22 +29,26 @@ namespace Azfinancer
                 {
                     case "1": AddTransaction(TransactionType.Income); break;
                     case "2": AddTransaction(TransactionType.Expense); break;
-                    case "3": ViewTransactions(); break;
-                    case "4": ViewBalance(); break;
-                    case "5": ViewSummary(); break;
-                    case "6": EditTransaction(); break;
-                    case "7": DeleteTransaction(); break;
-                    case "8": FilterAndSearch(); break;
-                    case "9": MonthlyReport(); break;
+                    case "3": QuickTemplateMenu(); break;
+                    case "4": ViewTransactions(); break;
+                    case "5": EditDeleteMenu(); break;
+                    case "6": FilterAndSearch(); break;
+                    case "7": Dashboard(); break;
+                    case "8": MonthlyReport(); break;
+                    case "9": TrendCharts(); break;
                     case "10": BudgetLimitsMenu(); break;
                     case "11": ExportCsv(); break;
-                    case "12": await AiAdvisorMenu(); break;
+                    case "12": ImportCsv(); break;
+                    case "13": SavingsGoalsMenu(); break;
+                    case "14": await AiAdvisorMenu(); break;
+                    case "15": DataManagementMenu(); break;
                     case "0":
                         running = false;
-                        Print("\n  Goodbye!\n", ConsoleColor.Cyan);
+                        ShowExitAnimation();
                         break;
                     default:
-                        Print("  Invalid option.", ConsoleColor.Red);
+                        Print("  Invalid option. Press any key...", ConsoleColor.Red);
+                        Console.ReadKey(true);
                         break;
                 }
             }
@@ -52,15 +57,84 @@ namespace Azfinancer
         static void ShowMenu()
         {
             Console.Clear();
-            Print("\n  === AzFinancier - Menu ===", ConsoleColor.DarkCyan);
-            Print("   1. Add Income           7. Delete Transaction", ConsoleColor.White);
-            Print("   2. Add Expense          8. Filter & Search", ConsoleColor.White);
-            Print("   3. View Transactions    9. Monthly Report", ConsoleColor.White);
-            Print("   4. View Balance        10. Budget Limits", ConsoleColor.White);
-            Print("   5. Summary             11. Export to CSV", ConsoleColor.White);
-            Print("   6. Edit Transaction    12. AI Advisor", ConsoleColor.White);
-            Print("   0. Exit", ConsoleColor.Gray);
-            Console.Write("\n  Select: ");
+            DrawPanel("  MAIN MENU  ", ConsoleColor.Cyan);
+
+            // Transaction column
+            PrintColored("  [ TRANSACTIONS ]", ConsoleColor.Yellow, true);
+            PrintMenuItem("1", "  Add Income", ConsoleColor.Green);
+            PrintMenuItem("2", "  Add Expense", ConsoleColor.Red);
+            PrintMenuItem("3", "  Quick Template", ConsoleColor.Magenta);
+            PrintMenuItem("4", "  View All", ConsoleColor.White);
+            PrintMenuItem("5", "  Edit / Delete", ConsoleColor.White);
+            PrintMenuItem("6", "  Filter & Search", ConsoleColor.White);
+
+            Console.WriteLine();
+            PrintColored("  [ ANALYTICS ]", ConsoleColor.Yellow, true);
+            PrintMenuItem("7", "  Dashboard", ConsoleColor.Cyan);
+            PrintMenuItem("8", "  Monthly Report", ConsoleColor.White);
+            PrintMenuItem("9", "  Trend Charts", ConsoleColor.White);
+            PrintMenuItem("10", "  Budget Limits", ConsoleColor.White);
+
+            Console.WriteLine();
+            PrintColored("  [ TOOLS ]", ConsoleColor.Yellow, true);
+            PrintMenuItem("11", "  Export CSV", ConsoleColor.Green);
+            PrintMenuItem("12", "  Import CSV", ConsoleColor.Green);
+            PrintMenuItem("13", "  Savings Goals", ConsoleColor.Green);
+            PrintMenuItem("14", "  AI Advisor", ConsoleColor.Blue);
+
+            Console.WriteLine();
+            PrintColored("  [ ADVANCED ]", ConsoleColor.Yellow, true);
+            PrintMenuItem("15", "  Data Management", ConsoleColor.DarkYellow);
+
+            Console.WriteLine();
+            PrintMenuItem("0", "  Exit", ConsoleColor.Gray);
+            DrawLine(ConsoleColor.DarkGray);
+            Console.Write("  Select option: ");
+        }
+
+        static void PrintMenuItem(string number, string text, ConsoleColor color)
+        {
+            Console.ForegroundColor = ConsoleColor.DarkGray;
+            Console.Write($"  [{number}] ");
+            Console.ForegroundColor = color;
+            Console.WriteLine(text);
+            Console.ResetColor();
+        }
+
+        static void PrintColored(string text, ConsoleColor color, bool underline = false)
+        {
+            Console.ForegroundColor = color;
+            Console.WriteLine(text);
+            if (underline)
+            {
+                Console.ForegroundColor = ConsoleColor.DarkGray;
+                Console.WriteLine("  " + new string('-', text.Length - 2));
+            }
+            Console.ResetColor();
+        }
+
+        static void DrawPanel(string title, ConsoleColor color)
+        {
+            int width = 50;
+            Console.WriteLine();
+            Console.ForegroundColor = color;
+            Console.WriteLine("  +" + new string('=', width) + "+");
+            Console.Write("  |");
+            int padding = (width - title.Length) / 2;
+            Console.Write(new string(' ', padding));
+            Console.ForegroundColor = ConsoleColor.White;
+            Console.Write(title);
+            Console.ForegroundColor = color;
+            Console.WriteLine(new string(' ', width - padding - title.Length) + "|");
+            Console.WriteLine("  +" + new string('=', width) + "+");
+            Console.ResetColor();
+        }
+
+        static void DrawLine(ConsoleColor color)
+        {
+            Console.ForegroundColor = color;
+            Console.WriteLine("  " + new string('-', 52));
+            Console.ResetColor();
         }
 
         // ---- Add Transaction ----
@@ -529,101 +603,806 @@ namespace Azfinancer
             Console.ReadKey(true);
         }
 
-        // ---- ASCII Animation ----
+        // ---- 3D Rotating AzFinancier Animation ----
 
         static void ShowAsciiAnimation()
         {
             Console.Clear();
             Console.CursorVisible = false;
 
-            // Center screen
-            int centerY = Console.WindowHeight / 2;
-            int centerX = Console.WindowWidth / 2;
-
-            // Animate AzFinancier letter by letter with colors
-            string title = "AzFinancier";
-            ConsoleColor[] titleColors = new[]
+            // 3D AzFinancier layers for rotation effect
+            string[][] rotationFrames = new string[][]
             {
-                ConsoleColor.Cyan, ConsoleColor.DarkCyan, ConsoleColor.Blue,
-                ConsoleColor.DarkBlue, ConsoleColor.Magenta, ConsoleColor.DarkMagenta,
-                ConsoleColor.Red, ConsoleColor.DarkRed, ConsoleColor.Yellow,
-                ConsoleColor.DarkYellow, ConsoleColor.Green
+                // Frame 0: Center
+                new string[]
+                {
+                    @"    █████╗ ███████╗███████╗██╗███╗   ██╗ █████╗ ███╗   ██╗ ██████╗███████╗██████╗ ",
+                    @"   ██╔══██╗╚══███╔╝██╔════╝██║████╗  ██║██╔══██╗████╗  ██║██╔════╝██╔════╝██╔══██╗",
+                    @"   ███████║  ███╔╝ █████╗  ██║██╔██╗ ██║███████║██╔██╗ ██║██║     █████╗  ██████╔╝",
+                    @"   ██╔══██║ ███╔╝  ██╔══╝  ██║██║╚██╗██║██╔══██║██║╚██╗██║██║     ██╔══╝  ██╔══██╗",
+                    @"   ██║  ██║███████╗██║     ██║██║ ╚████║██║  ██║██║ ╚████║╚██████╗███████╗██║  ██║",
+                    @"   ╚═╝  ╚═╝╚══════╝╚═╝     ╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝╚══════╝╚═╝  ╚═╝"
+                },
+                // Frame 1: Slight right
+                new string[]
+                {
+                    @"     █████╗ ███████╗███████╗██╗███╗   ██╗ █████╗ ███╗   ██╗ ██████╗███████╗██████╗",
+                    @"    ██╔══██╗╚══███╔╝██╔════╝██║████╗  ██║██╔══██╗████╗  ██║██╔════╝██╔════╝██╔══██",
+                    @"    ███████║  ███╔╝ █████╗  ██║██╔██╗ ██║███████║██╔██╗ ██║██║     █████╗  ██████╔",
+                    @"    ██╔══██║ ███╔╝  ██╔══╝  ██║██║╚██╗██║██╔══██║██║╚██╗██║██║     ██╔══╝  ██╔══██",
+                    @"    ██║  ██║███████╗██║     ██║██║ ╚████║██║  ██║██║ ╚████║╚██████╗███████╗██║  ██║",
+                    @"    ╚═╝  ╚═╝╚══════╝╚═╝     ╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝╚══════╝╚═╝  ╚═"
+                },
+                // Frame 2: More right
+                new string[]
+                {
+                    @"      █████╗ ███████╗███████╗██╗███╗   ██╗ █████╗ ███╗   ██╗ ██████╗███████╗██████",
+                    @"     ██╔══██╗╚══███╔╝██╔════╝██║████╗  ██║██╔══██╗████╗  ██║██╔════╝██╔════╝██╔══█",
+                    @"     ███████║  ███╔╝ █████╗  ██║██╔██╗ ██║███████║██╔██╗ ██║██║     █████╗  ██████",
+                    @"     ██╔══██║ ███╔╝  ██╔══╝  ██║██║╚██╗██║██╔══██║██║╚██╗██║██║     ██╔══╝  ██╔══█",
+                    @"     ██║  ██║███████╗██║     ██║██║ ╚████║██║  ██║██║ ╚████║╚██████╗███████╗██║  █",
+                    @"     ╚═╝  ╚═╝╚══════╝╚═╝     ╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝╚══════╝╚═╝  ╚"
+                },
+                // Frame 3: Back to center
+                new string[]
+                {
+                    @"    █████╗ ███████╗███████╗██╗███╗   ██╗ █████╗ ███╗   ██╗ ██████╗███████╗██████╗ ",
+                    @"   ██╔══██╗╚══███╔╝██╔════╝██║████╗  ██║██╔══██╗████╗  ██║██╔════╝██╔════╝██╔══██╗",
+                    @"   ███████║  ███╔╝ █████╗  ██║██╔██╗ ██║███████║██╔██╗ ██║██║     █████╗  ██████╔╝",
+                    @"   ██╔══██║ ███╔╝  ██╔══╝  ██║██║╚██╗██║██╔══██║██║╚██╗██║██║     ██╔══╝  ██╔══██╗",
+                    @"   ██║  ██║███████╗██║     ██║██║ ╚████║██║  ██║██║ ╚████║╚██████╗███████╗██║  ██║",
+                    @"   ╚═╝  ╚═╝╚══════╝╚═╝     ╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝╚══════╝╚═╝  ╚═╝"
+                },
+                // Frame 4: Slight left
+                new string[]
+                {
+                    @"   █████╗ ███████╗███████╗██╗███╗   ██╗ █████╗ ███╗   ██╗ ██████╗███████╗██████╗  ",
+                    @"  ██╔══██╗╚══███╔╝██╔════╝██║████╗  ██║██╔══██╗████╗  ██║██╔════╝██╔════╝██╔══██╗ ",
+                    @"  ███████║  ███╔╝ █████╗  ██║██╔██╗ ██║███████║██╔██╗ ██║██║     █████╗  ██████╔╝ ",
+                    @"  ██╔══██║ ███╔╝  ██╔══╝  ██║██║╚██╗██║██╔══██║██║╚██╗██║██║     ██╔══╝  ██╔══██╗ ",
+                    @"  ██║  ██║███████╗██║     ██║██║ ╚████║██║  ██║██║ ╚████║╚██████╗███████╗██║  ██║ ",
+                    @"  ╚═╝  ╚═╝╚══════╝╚═╝     ╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝╚══════╝╚═╝  ╚═╝ "
+                },
+                // Frame 5: More left
+                new string[]
+                {
+                    @"  █████╗ ███████╗███████╗██╗███╗   ██╗ █████╗ ███╗   ██╗ ██████╗███████╗██████╗   ",
+                    @" ██╔══██╗╚══███╔╝██╔════╝██║████╗  ██║██╔══██╗████╗  ██║██╔════╝██╔════╝██╔══██╗  ",
+                    @" ███████║  ███╔╝ █████╗  ██║██╔██╗ ██║███████║██╔██╗ ██║██║     █████╗  ██████╔╝  ",
+                    @" ██╔══██║ ███╔╝  ██╔══╝  ██║██║╚██╗██║██╔══██║██║╚██╗██║██║     ██╔══╝  ██╔══██╗  ",
+                    @" ██║  ██║███████╗██║     ██║██║ ╚████║██║  ██║██║ ╚████║╚██████╗███████╗██║  ██║  ",
+                    @" ╚═╝  ╚═╝╚══════╝╚═╝     ╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝╚══════╝╚═╝  ╚═╝  "
+                }
             };
 
-            // Typewriter effect for title
-            int titleX = centerX - title.Length / 2;
-            for (int i = 0; i < title.Length; i++)
+            ConsoleColor[] frameColors = new[]
             {
-                Console.SetCursorPosition(titleX + i, centerY - 2);
-                Console.ForegroundColor = titleColors[i % titleColors.Length];
-                Console.Write(title[i]);
-                Thread.Sleep(40);
-            }
+                ConsoleColor.Cyan,
+                ConsoleColor.DarkCyan,
+                ConsoleColor.Blue,
+                ConsoleColor.Cyan,
+                ConsoleColor.DarkCyan,
+                ConsoleColor.Blue
+            };
 
-            // Glow pulse around title
-            for (int pulse = 0; pulse < 4; pulse++)
-            {
-                Console.SetCursorPosition(titleX, centerY - 2);
-                Console.ForegroundColor = pulse % 2 == 0 ? ConsoleColor.White : ConsoleColor.Cyan;
-                Console.Write(title);
-                Thread.Sleep(100);
-            }
+            int centerX = Console.WindowWidth / 2;
+            int centerY = Console.WindowHeight / 2 - 6;
+            int frameWidth = rotationFrames[0][0].Length;
+            int startX = centerX - frameWidth / 2;
 
-            // Subtitle fades in
-            string subtitle = "Personal Finance Tracker";
-            int subX = centerX - subtitle.Length / 2;
-            Console.SetCursorPosition(subX, centerY);
-            Console.ForegroundColor = ConsoleColor.Green;
-            foreach (char c in subtitle)
-            {
-                Console.Write(c);
-                Thread.Sleep(25);
-            }
-
-            // Version line
-            string version = "v1.0";
-            Console.SetCursorPosition(centerX - version.Length / 2, centerY + 1);
-            Console.ForegroundColor = ConsoleColor.DarkGray;
-            Console.Write(version);
-
-            // Decorative line
-            Console.SetCursorPosition(centerX - 15, centerY + 3);
-            Console.ForegroundColor = ConsoleColor.DarkCyan;
-            Console.Write("------------------------------");
-
-            // Press any key with bouncing animation
-            string prompt = ">>> Press any key to start <<<";
-            int promptX = centerX - prompt.Length / 2;
-            int colorIdx = 0;
-
+            // Infinite rotation until key press
+            int frame = 0;
             while (!Console.KeyAvailable)
             {
-                Console.SetCursorPosition(promptX, centerY + 5);
-                Console.ForegroundColor = titleColors[colorIdx % titleColors.Length];
+                // Clear previous frame
+                for (int i = 0; i < 8; i++)
+                {
+                    Console.SetCursorPosition(0, centerY + i);
+                    Console.Write(new string(' ', Console.WindowWidth));
+                }
+
+                // Draw current frame with 3D depth effect
+                var currentFrame = rotationFrames[frame];
+                ConsoleColor color = frameColors[frame];
+
+                // Draw shadow layers for 3D effect
+                for (int layer = 2; layer >= 0; layer--)
+                {
+                    Console.ForegroundColor = layer == 0 ? color : ConsoleColor.DarkGray;
+                    int offsetX = layer;
+                    int offsetY = layer;
+
+                    for (int i = 0; i < currentFrame.Length; i++)
+                    {
+                        Console.SetCursorPosition(startX + offsetX, centerY + i + offsetY);
+                        Console.Write(currentFrame[i]);
+                    }
+                }
+
+                // Subtitle
+                string subtitle = "Personal Finance Tracker";
+                Console.SetCursorPosition(centerX - subtitle.Length / 2, centerY + 8);
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.Write(subtitle);
+
+                // Press any key prompt
+                string prompt = ">>> Press any key to start <<<";
+                Console.SetCursorPosition(centerX - prompt.Length / 2, centerY + 10);
+                Console.ForegroundColor = frame % 2 == 0 ? ConsoleColor.Yellow : ConsoleColor.DarkYellow;
                 Console.Write(prompt);
-                colorIdx++;
-                Thread.Sleep(60);
-                if (Console.KeyAvailable) break;
+
+                // Next frame
+                frame = (frame + 1) % rotationFrames.Length;
+                Thread.Sleep(120);
             }
 
             Console.ReadKey(true);
             Console.CursorVisible = true;
 
-            // Fade out effect - clear from center outward
-            for (int r = 0; r < 8; r++)
+            // Fade out
+            for (int r = 0; r < 12; r++)
             {
-                if (centerY - 2 + r < Console.WindowHeight)
+                if (centerY + r < Console.WindowHeight)
                 {
-                    Console.SetCursorPosition(0, centerY - 2 + r);
+                    Console.SetCursorPosition(0, centerY + r);
                     Console.Write(new string(' ', Console.WindowWidth));
                 }
-                if (centerY - 2 - r >= 0)
+            }
+        }
+
+        // ---- CodeAcademy 3D Animation ----
+
+        static void ShowCodeAcademy3D()
+        {
+            Console.Clear();
+            Console.CursorVisible = false;
+
+            int centerX = Console.WindowWidth / 2;
+            int centerY = Console.WindowHeight / 2 - 5;
+
+            // 3D layered text effect
+            string[] codeAcademy3D = new string[]
+            {
+                @"   ██████╗ ██████╗ ██████╗ ███████╗     █████╗  ██████╗ █████╗ ██████╗ ███████╗███╗   ███╗██╗   ██╗",
+                @"  ██╔════╝██╔═══██╗██╔══██╗██╔════╝    ██╔══██╗██╔════╝██╔══██╗██╔══██╗██╔════╝████╗ ████║██║   ██║",
+                @"  ██║     ██║   ██║██║  ██║█████╗      ███████║██║     ███████║██║  ██║█████╗  ██╔████╔██║██║   ██║",
+                @"  ██║     ██║   ██║██║  ██║██╔══╝      ██╔══██║██║     ██╔══██║██║  ██║██╔══╝  ██║╚██╔╝██║██║   ██║",
+                @"  ╚██████╗╚██████╔╝██████╔╝███████╗    ██║  ██║╚██████╗██║  ██║██████╔╝███████╗██║ ╚═╝ ██║╚██████╔╝",
+                @"   ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝    ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚═════╝ ╚══════╝╚═╝     ╚═╝ ╚═════╝ "
+            };
+
+            int height = codeAcademy3D.Length;
+            int width = codeAcademy3D[0].Length;
+            int startX = centerX - width / 2;
+            int startY = centerY;
+
+            // Shadow/depth layers
+            ConsoleColor[] depthColors = new[]
+            {
+                ConsoleColor.DarkBlue,
+                ConsoleColor.Blue,
+                ConsoleColor.DarkCyan,
+                ConsoleColor.Cyan,
+                ConsoleColor.White
+            };
+
+            // 3D depth animation - multiple layers
+            for (int layer = 0; layer < 5; layer++)
+            {
+                int offsetX = layer;
+                int offsetY = layer;
+
+                Console.ForegroundColor = depthColors[layer];
+
+                for (int i = 0; i < height; i++)
                 {
-                    Console.SetCursorPosition(0, centerY - 2 - r);
+                    Console.SetCursorPosition(startX + offsetX, startY + i + offsetY);
+                    Console.Write(codeAcademy3D[i]);
+                }
+
+                if (layer < 4)
+                    Thread.Sleep(80);
+            }
+
+            // Glow pulse effect
+            for (int pulse = 0; pulse < 3; pulse++)
+            {
+                Console.ForegroundColor = pulse % 2 == 0 ? ConsoleColor.Cyan : ConsoleColor.White;
+
+                for (int i = 0; i < height; i++)
+                {
+                    Console.SetCursorPosition(startX, startY + i);
+                    Console.Write(codeAcademy3D[i]);
+                }
+
+                Thread.Sleep(150);
+            }
+
+            // Tagline fade in
+            string tagline = "LEARN. CODE. CREATE.";
+            int tagX = centerX - tagline.Length / 2;
+            int tagY = startY + height + 2;
+
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.SetCursorPosition(tagX, tagY);
+            Console.Write(tagline);
+
+            // Sparkle effect around text
+            Random rand = new Random();
+            for (int s = 0; s < 30; s++)
+            {
+                int sx = startX + rand.Next(width);
+                int sy = startY + rand.Next(height);
+                Console.SetCursorPosition(sx, sy);
+                Console.ForegroundColor = ConsoleColor.White;
+                Console.Write('*');
+                Thread.Sleep(50);
+                Console.SetCursorPosition(sx, sy);
+                Console.Write(codeAcademy3D[sy - startY][sx - startX]);
+            }
+
+            Thread.Sleep(500);
+
+            // Fade out
+            for (int i = 0; i < height + 4; i++)
+            {
+                if (startY + i < Console.WindowHeight)
+                {
+                    Console.SetCursorPosition(0, startY + i);
                     Console.Write(new string(' ', Console.WindowWidth));
                 }
                 Thread.Sleep(30);
             }
+        }
+
+        // ---- Quick Templates ----
+
+        static void QuickTemplateMenu()
+        {
+            DrawPanel("  QUICK TEMPLATES  ", ConsoleColor.Magenta);
+
+            var templates = new (string name, TransactionType type, Category cat, decimal amount, Currency cur)[]
+            {
+                ("Salary Income", TransactionType.Income, Category.Salary, 0, Currency.AZN),
+                ("Freelance Payment", TransactionType.Income, Category.Freelance, 0, Currency.AZN),
+                ("Food - Lunch", TransactionType.Expense, Category.Food, 15, Currency.AZN),
+                ("Food - Grocery", TransactionType.Expense, Category.Food, 50, Currency.AZN),
+                ("Transport - Taxi", TransactionType.Expense, Category.Transport, 8, Currency.AZN),
+                ("Transport - Bus", TransactionType.Expense, Category.Transport, 0.6m, Currency.AZN),
+                ("Housing - Rent", TransactionType.Expense, Category.Housing, 400, Currency.AZN),
+                ("Utilities", TransactionType.Expense, Category.Utilities, 100, Currency.AZN),
+                ("Internet", TransactionType.Expense, Category.Utilities, 40, Currency.AZN),
+                ("Entertainment", TransactionType.Expense, Category.Entertainment, 30, Currency.AZN),
+                ("Shopping", TransactionType.Expense, Category.Shopping, 0, Currency.AZN),
+                ("Healthcare", TransactionType.Expense, Category.Healthcare, 0, Currency.AZN)
+            };
+
+            for (int i = 0; i < templates.Length; i++)
+            {
+                var t = templates[i];
+                var color = t.type == TransactionType.Income ? ConsoleColor.Green : ConsoleColor.Red;
+                PrintMenuItem((i + 1).ToString(), $"{t.name,-20} ({t.amount:F2} {t.cur})", color);
+            }
+
+            Console.WriteLine();
+            PrintMenuItem("0", "Back", ConsoleColor.Gray);
+            DrawLine(ConsoleColor.DarkGray);
+            Console.Write("  Select template: ");
+
+            if (!int.TryParse(Console.ReadLine()?.Trim(), out int sel) || sel < 1 || sel > templates.Length)
+                return;
+
+            var tpl = templates[sel - 1];
+
+            Console.Write($"  Amount [{tpl.amount:F2}]: ");
+            string? amtIn = Console.ReadLine()?.Trim();
+            decimal amount = string.IsNullOrEmpty(amtIn) ? tpl.amount : (decimal.TryParse(amtIn, out decimal a) ? a : tpl.amount);
+
+            if (amount <= 0)
+            { Print("  Invalid amount.", ConsoleColor.Red); return; }
+
+            var trans = new Transaction(tpl.type, tpl.cat, amount, tpl.cur, tpl.name);
+            _service.AddTransaction(trans);
+
+            var c = tpl.type == TransactionType.Income ? ConsoleColor.Green : ConsoleColor.Red;
+            Print($"  ✓ {tpl.name} {amount:F2}₼ added!", c);
+
+            if (tpl.type == TransactionType.Expense)
+                CheckBudgetWarning(tpl.cat);
+
+            Print("\n  Press any key...", ConsoleColor.DarkGray);
+            Console.ReadKey(true);
+        }
+
+        // ---- Edit/Delete Combined Menu ----
+
+        static void EditDeleteMenu()
+        {
+            DrawPanel("  EDIT / DELETE  ", ConsoleColor.Yellow);
+
+            var list = _service.GetAllTransactions();
+            if (list.Count == 0)
+            {
+                Print("  No transactions to edit.", ConsoleColor.Yellow);
+                Console.ReadKey(true);
+                return;
+            }
+
+            ShowList(list);
+
+            Console.WriteLine();
+            Console.Write("  Enter number (0=back): ");
+            if (!int.TryParse(Console.ReadLine()?.Trim(), out int idx) || idx < 1 || idx > list.Count)
+                return;
+
+            var t = list[idx - 1];
+
+            DrawPanel("  OPTIONS  ", ConsoleColor.Cyan);
+            PrintMenuItem("1", "Edit Transaction", ConsoleColor.Yellow);
+            PrintMenuItem("2", "Delete Transaction", ConsoleColor.Red);
+            PrintMenuItem("0", "Cancel", ConsoleColor.Gray);
+            Console.Write("  Select: ");
+
+            switch (Console.ReadLine()?.Trim())
+            {
+                case "1": EditTransactionById(t); break;
+                case "2": DeleteTransactionById(t.Id); break;
+            }
+        }
+
+        static void EditTransactionById(Transaction t)
+        {
+            DrawPanel("  EDIT TRANSACTION  ", ConsoleColor.Yellow);
+            Print($"  Current: {t}", ConsoleColor.DarkGray);
+            Console.WriteLine();
+
+            var cats = GetCategories(t.Type);
+            for (int i = 0; i < cats.Length; i++)
+                Console.WriteLine($"    {i + 1}. {cats[i]}");
+
+            Console.Write($"\n  Category [{t.Category}]: ");
+            string? catIn = Console.ReadLine()?.Trim();
+            Category newCat = t.Category;
+            if (!string.IsNullOrEmpty(catIn) && int.TryParse(catIn, out int ci) && ci >= 1 && ci <= cats.Length)
+                newCat = cats[ci - 1];
+
+            Console.Write($"  Amount [{t.Amount:F2}]: ");
+            string? amtIn = Console.ReadLine()?.Trim();
+            decimal newAmt = t.Amount;
+            if (!string.IsNullOrEmpty(amtIn) && decimal.TryParse(amtIn, out decimal a) && a > 0)
+                newAmt = a;
+
+            var newCur = AskCurrency();
+
+            Console.Write($"  Description [{t.Description}]: ");
+            string? descIn = Console.ReadLine()?.Trim();
+            string newDesc = string.IsNullOrEmpty(descIn) ? t.Description : descIn;
+
+            if (_service.UpdateTransaction(t.Id, newCat, newAmt, newCur, newDesc))
+                Print("  ✓ Updated successfully!", ConsoleColor.Green);
+            else
+                Print("  ✗ Update failed.", ConsoleColor.Red);
+
+            Console.ReadKey(true);
+        }
+
+        static void DeleteTransactionById(Guid id)
+        {
+            Console.Write("  Are you sure? (y/n): ");
+            if (Console.ReadLine()?.Trim().ToLower() == "y")
+            {
+                if (_service.RemoveTransaction(id))
+                    Print("  ✓ Deleted!", ConsoleColor.Green);
+                else
+                    Print("  ✗ Failed.", ConsoleColor.Red);
+            }
+            Console.ReadKey(true);
+        }
+
+        // ---- Dashboard ----
+
+        static void Dashboard()
+        {
+            DrawPanel("  DASHBOARD  ", ConsoleColor.Cyan);
+
+            decimal income = _service.GetTotalIncome();
+            decimal expenses = _service.GetTotalExpenses();
+            decimal balance = income - expenses;
+            int count = _service.GetTransactionCount();
+
+            // Summary cards
+            PrintColored("  [ FINANCIAL OVERVIEW ]", ConsoleColor.Yellow, true);
+            Console.WriteLine();
+
+            DrawCard("  TOTAL INCOME  ", $"+{income:F2} ₼", ConsoleColor.Green);
+            DrawCard("  TOTAL EXPENSES", $"-{expenses:F2} ₼", ConsoleColor.Red);
+            DrawCard("  BALANCE       ", $"{(balance >= 0 ? "+" : "")}{balance:F2} ₼", balance >= 0 ? ConsoleColor.Cyan : ConsoleColor.Red);
+            DrawCard("  TRANSACTIONS  ", $"{count} items", ConsoleColor.White);
+
+            Console.WriteLine();
+            PrintColored("  [ TOP CATEGORIES ]", ConsoleColor.Yellow, true);
+
+            var expByCat = _service.GetExpensesByCategory().OrderByDescending(x => x.Value).Take(3);
+            foreach (var kvp in expByCat)
+            {
+                decimal pct = expenses > 0 ? kvp.Value / expenses * 100 : 0;
+                string bar = new string('█', (int)(pct / 5));
+                Print($"  {kvp.Key,-15} {bar,-20} {kvp.Value,8:F2} ₼ ({pct:F1}%)", ConsoleColor.Red);
+            }
+
+            Console.WriteLine();
+            Print("  Press any key to continue...", ConsoleColor.DarkGray);
+            Console.ReadKey(true);
+        }
+
+        static void DrawCard(string label, string value, ConsoleColor color)
+        {
+            Console.ForegroundColor = ConsoleColor.DarkGray;
+            Console.Write("  +------------------+\n  | ");
+            Console.ForegroundColor = ConsoleColor.Gray;
+            Console.Write(label);
+            Console.ForegroundColor = ConsoleColor.DarkGray;
+            Console.WriteLine(" |");
+            Console.Write("  | ");
+            Console.ForegroundColor = color;
+            Console.Write(value.PadRight(16));
+            Console.ForegroundColor = ConsoleColor.DarkGray;
+            Console.WriteLine(" |");
+            Console.WriteLine("  +------------------+");
+            Console.ResetColor();
+        }
+
+        // ---- Trend Charts ----
+
+        static void TrendCharts()
+        {
+            DrawPanel("  TREND CHARTS  ", ConsoleColor.Blue);
+
+            var transactions = _service.GetAllTransactions();
+            if (transactions.Count == 0)
+            {
+                Print("  No data for charts.", ConsoleColor.Yellow);
+                Console.ReadKey(true);
+                return;
+            }
+
+            // Group by month
+            var monthly = transactions
+                .GroupBy(t => new { t.Date.Year, t.Date.Month })
+                .OrderBy(g => g.Key.Year).ThenBy(g => g.Key.Month)
+                .TakeLast(6);
+
+            PrintColored("  [ LAST 6 MONTHS TREND ]", ConsoleColor.Yellow, true);
+            Console.WriteLine();
+
+            foreach (var m in monthly)
+            {
+                string monthName = new DateTime(m.Key.Year, m.Key.Month, 1).ToString("MMM yyyy");
+                decimal inc = m.Where(t => t.Type == TransactionType.Income).Sum(t => _service.ConvertToAzn(t.Amount, t.Currency));
+                decimal exp = m.Where(t => t.Type == TransactionType.Expense).Sum(t => _service.ConvertToAzn(t.Amount, t.Currency));
+
+                int incBars = Math.Min((int)(inc / 50), 20);
+                int expBars = Math.Min((int)(exp / 50), 20);
+
+                Console.ForegroundColor = ConsoleColor.White;
+                Console.Write($"{monthName,10} ");
+
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.Write(new string('▓', incBars));
+                Console.Write($" +{inc,8:F0} ");
+
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.Write(new string('▓', expBars));
+                Console.WriteLine($" -{exp,8:F0}");
+            }
+
+            Console.WriteLine();
+            Print("  Press any key...", ConsoleColor.DarkGray);
+            Console.ReadKey(true);
+        }
+
+        // ---- Import CSV ----
+
+        static void ImportCsv()
+        {
+            DrawPanel("  IMPORT CSV  ", ConsoleColor.Green);
+
+            Print("  CSV format: Date,Type,Category,Amount,Currency,Description", ConsoleColor.DarkGray);
+            Console.WriteLine();
+            Console.Write("  Enter CSV filename: ");
+            string? file = Console.ReadLine()?.Trim();
+
+            if (string.IsNullOrEmpty(file) || !File.Exists(file))
+            {
+                Print("  File not found.", ConsoleColor.Red);
+                Console.ReadKey(true);
+                return;
+            }
+
+            int imported = 0;
+            int failed = 0;
+
+            try
+            {
+                var lines = File.ReadAllLines(file).Skip(1); // Skip header
+                foreach (var line in lines)
+                {
+                    var parts = line.Split(',');
+                    if (parts.Length < 6) { failed++; continue; }
+
+                    if (DateTime.TryParse(parts[0], out DateTime date) &&
+                        Enum.TryParse<TransactionType>(parts[1], out var type) &&
+                        Enum.TryParse<Category>(parts[2], out var cat) &&
+                        decimal.TryParse(parts[3], out decimal amount) &&
+                        Enum.TryParse<Currency>(parts[4], out var cur))
+                    {
+                        var t = new Transaction(type, cat, amount, cur, parts[5].Trim('"'));
+                        _service.AddTransaction(t);
+                        imported++;
+                    }
+                    else { failed++; }
+                }
+
+                Print($"\n  ✓ Imported: {imported}", ConsoleColor.Green);
+                if (failed > 0) Print($"  ✗ Failed: {failed}", ConsoleColor.Red);
+            }
+            catch (Exception ex)
+            {
+                Print($"  Error: {ex.Message}", ConsoleColor.Red);
+            }
+
+            Console.ReadKey(true);
+        }
+
+        // ---- Savings Goals ----
+
+        static void SavingsGoalsMenu()
+        {
+            DrawPanel("  SAVINGS GOALS  ", ConsoleColor.Green);
+
+            PrintMenuItem("1", "View Goals", ConsoleColor.Cyan);
+            PrintMenuItem("2", "Add New Goal", ConsoleColor.Green);
+            PrintMenuItem("3", "Update Progress", ConsoleColor.Yellow);
+            PrintMenuItem("4", "Delete Goal", ConsoleColor.Red);
+            PrintMenuItem("0", "Back", ConsoleColor.Gray);
+            DrawLine(ConsoleColor.DarkGray);
+            Console.Write("  Select: ");
+
+            switch (Console.ReadLine()?.Trim())
+            {
+                case "1": ViewSavingsGoals(); break;
+                case "2": AddSavingsGoal(); break;
+            }
+        }
+
+        static List<(string name, decimal target, decimal saved)> _goals = new();
+
+        static void ViewSavingsGoals()
+        {
+            DrawPanel("  MY GOALS  ", ConsoleColor.Cyan);
+
+            if (_goals.Count == 0)
+            {
+                Print("  No savings goals yet.", ConsoleColor.Yellow);
+                Print("  Add a goal to start tracking!", ConsoleColor.DarkGray);
+            }
+            else
+            {
+                decimal balance = _service.GetBalance();
+
+                for (int i = 0; i < _goals.Count; i++)
+                {
+                    var g = _goals[i];
+                    decimal pct = g.target > 0 ? g.saved / g.target * 100 : 0;
+                    int barLen = (int)(pct / 5);
+                    barLen = Math.Clamp(barLen, 0, 20);
+
+                    string bar = new string('█', barLen) + new string('░', 20 - barLen);
+                    var color = pct >= 100 ? ConsoleColor.Green : pct >= 50 ? ConsoleColor.Yellow : ConsoleColor.Red;
+
+                    Console.ForegroundColor = ConsoleColor.White;
+                    Console.WriteLine($"  {i + 1}. {g.name}");
+                    Console.ForegroundColor = color;
+                    Console.WriteLine($"     [{bar}] {pct:F1}%");
+                    Console.ForegroundColor = ConsoleColor.DarkGray;
+                    Console.WriteLine($"     Saved: {g.saved:F2} ₼ / Target: {g.target:F2} ₼");
+                    Console.WriteLine();
+                }
+
+                PrintColored($"  Current Balance: {balance:F2} ₼", ConsoleColor.Cyan, false);
+            }
+
+            Console.ReadKey(true);
+        }
+
+        static void AddSavingsGoal()
+        {
+            Console.Write("\n  Goal name: ");
+            string? name = Console.ReadLine()?.Trim();
+            if (string.IsNullOrEmpty(name)) return;
+
+            Console.Write("  Target amount (₼): ");
+            if (!decimal.TryParse(Console.ReadLine()?.Trim(), out decimal target) || target <= 0)
+            { Print("  Invalid amount.", ConsoleColor.Red); return; }
+
+            _goals.Add((name, target, 0));
+            Print($"  ✓ Goal '{name}' created!", ConsoleColor.Green);
+            Console.ReadKey(true);
+        }
+
+        // ---- Exit Animation ----
+
+        static void ShowExitAnimation()
+        {
+            Console.Clear();
+            string msg = "Thank you for using AzFinancier!";
+            int x = Console.WindowWidth / 2 - msg.Length / 2;
+            int y = Console.WindowHeight / 2;
+
+            Console.SetCursorPosition(x, y);
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.Write(msg);
+            Thread.Sleep(800);
+
+            Console.Clear();
+            Console.ResetColor();
+        }
+
+        // ---- Data Management ----
+
+        static void DataManagementMenu()
+        {
+            DrawPanel("  DATA MANAGEMENT  ", ConsoleColor.DarkRed);
+
+            PrintMenuItem("1", "  Delete All Transactions", ConsoleColor.Red);
+            PrintMenuItem("2", "  Clear Savings Goals", ConsoleColor.Yellow);
+            PrintMenuItem("3", "  Clear Budget Limits", ConsoleColor.Yellow);
+            PrintMenuItem("4", "  Reset Everything", ConsoleColor.DarkRed);
+            PrintMenuItem("5", "  Database Info", ConsoleColor.Cyan);
+            PrintMenuItem("0", "  Back", ConsoleColor.Gray);
+            DrawLine(ConsoleColor.DarkGray);
+            Console.Write("  Select: ");
+
+            switch (Console.ReadLine()?.Trim())
+            {
+                case "1": DeleteAllTransactions(); break;
+                case "2": ClearSavingsGoals(); break;
+                case "3": ClearBudgetLimits(); break;
+                case "4": ResetEverything(); break;
+                case "5": DatabaseInfo(); break;
+            }
+        }
+
+        static void DeleteAllTransactions()
+        {
+            DrawPanel("  DELETE ALL TRANSACTIONS  ", ConsoleColor.Red);
+
+            int count = _service.GetTransactionCount();
+            if (count == 0)
+            {
+                Print("  No transactions to delete.", ConsoleColor.Yellow);
+                Console.ReadKey(true);
+                return;
+            }
+
+            Print($"  Warning: This will delete {count} transactions permanently!", ConsoleColor.DarkYellow);
+            Print("  This action cannot be undone.", ConsoleColor.DarkGray);
+            Console.WriteLine();
+            Console.Write("  Type 'DELETE' to confirm: ");
+            string? confirm = Console.ReadLine()?.Trim();
+
+            if (confirm == "DELETE")
+            {
+                _service.DeleteAllTransactions();
+                Print("  ✓ All transactions deleted!", ConsoleColor.Green);
+            }
+            else
+            {
+                Print("  Cancelled.", ConsoleColor.Gray);
+            }
+            Console.ReadKey(true);
+        }
+
+        static void ClearSavingsGoals()
+        {
+            DrawPanel("  CLEAR SAVINGS GOALS  ", ConsoleColor.Yellow);
+
+            if (_goals.Count == 0)
+            {
+                Print("  No goals to clear.", ConsoleColor.Yellow);
+                Console.ReadKey(true);
+                return;
+            }
+
+            Print($"  This will delete {_goals.Count} savings goals.", ConsoleColor.DarkYellow);
+            Console.Write("  Are you sure? (y/n): ");
+
+            if (Console.ReadLine()?.Trim().ToLower() == "y")
+            {
+                _goals.Clear();
+                Print("  ✓ Savings goals cleared!", ConsoleColor.Green);
+            }
+            else
+            {
+                Print("  Cancelled.", ConsoleColor.Gray);
+            }
+            Console.ReadKey(true);
+        }
+
+        static void ClearBudgetLimits()
+        {
+            DrawPanel("  CLEAR BUDGET LIMITS  ", ConsoleColor.Yellow);
+
+            var limits = _service.GetAllBudgetLimits();
+            if (limits.Count == 0)
+            {
+                Print("  No budget limits to clear.", ConsoleColor.Yellow);
+                Console.ReadKey(true);
+                return;
+            }
+
+            Print($"  This will remove {limits.Count} budget limits.", ConsoleColor.DarkYellow);
+            Console.Write("  Are you sure? (y/n): ");
+
+            if (Console.ReadLine()?.Trim().ToLower() == "y")
+            {
+                _service.ClearAllBudgetLimits();
+                Print("  ✓ Budget limits cleared!", ConsoleColor.Green);
+            }
+            else
+            {
+                Print("  Cancelled.", ConsoleColor.Gray);
+            }
+            Console.ReadKey(true);
+        }
+
+        static void ResetEverything()
+        {
+            DrawPanel("  RESET EVERYTHING  ", ConsoleColor.DarkRed);
+
+            Print("  ⚠ DANGER ZONE ⚠", ConsoleColor.Red);
+            Print("  This will DELETE:", ConsoleColor.White);
+            Print("    • All transactions", ConsoleColor.DarkGray);
+            Print("    • All savings goals", ConsoleColor.DarkGray);
+            Print("    • All budget limits", ConsoleColor.DarkGray);
+            Print("    • Database will be reset", ConsoleColor.DarkGray);
+            Console.WriteLine();
+            Console.Write("  Type 'RESET ALL' to completely reset: ");
+            string? confirm = Console.ReadLine()?.Trim();
+
+            if (confirm == "RESET ALL")
+            {
+                _service.ResetDatabase();
+                _goals.Clear();
+                Print("  ✓ Everything has been reset!", ConsoleColor.Green);
+                Print("  Starting fresh...", ConsoleColor.Cyan);
+            }
+            else
+            {
+                Print("  Cancelled.", ConsoleColor.Gray);
+            }
+            Console.ReadKey(true);
+        }
+
+        static void DatabaseInfo()
+        {
+            DrawPanel("  DATABASE INFO  ", ConsoleColor.Cyan);
+
+            var info = _service.GetDatabaseInfo();
+            Console.WriteLine();
+            PrintColored("  [ STATISTICS ]", ConsoleColor.Yellow, true);
+            Print($"  Total Transactions: {info.TransactionCount}", ConsoleColor.White);
+            Print($"  Total Income: +{info.TotalIncome:F2} ₼", ConsoleColor.Green);
+            Print($"  Total Expenses: -{info.TotalExpenses:F2} ₼", ConsoleColor.Red);
+            Print($"  Current Balance: {info.Balance:F2} ₼", info.Balance >= 0 ? ConsoleColor.Cyan : ConsoleColor.Red);
+            Console.WriteLine();
+            PrintColored("  [ STORAGE ]", ConsoleColor.Yellow, true);
+            Print($"  Database Size: {info.DatabaseSizeKB:F2} KB", ConsoleColor.White);
+            Print($"  First Transaction: {info.FirstTransactionDate?.ToString("yyyy-MM-dd") ?? "N/A"}", ConsoleColor.White);
+            Print($"  Last Transaction: {info.LastTransactionDate?.ToString("yyyy-MM-dd") ?? "N/A"}", ConsoleColor.White);
+            Console.WriteLine();
+            Print("  Press any key...", ConsoleColor.DarkGray);
+            Console.ReadKey(true);
         }
 
         static void Print(string text, ConsoleColor color)
