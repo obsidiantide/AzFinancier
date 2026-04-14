@@ -7,6 +7,7 @@ namespace Azfinancer
     {
         static TransactionService _service = new();
         static AiAdvisorService? _aiService;
+        static CurrencyTrackerService _currencyTracker = new();
 
         static async Task Main(string[] args)
         {
@@ -41,7 +42,8 @@ namespace Azfinancer
                     case "12": ImportCsv(); break;
                     case "13": SavingsGoalsMenu(); break;
                     case "14": await AiAdvisorMenu(); break;
-                    case "15": DataManagementMenu(); break;
+                    case "15": await CurrencyTrackerMenu(); break;
+                    case "16": DataManagementMenu(); break;
                     case "0":
                         running = false;
                         ShowExitAnimation();
@@ -81,10 +83,11 @@ namespace Azfinancer
             PrintMenuItem("12", "  Import CSV", ConsoleColor.Green);
             PrintMenuItem("13", "  Savings Goals", ConsoleColor.Green);
             PrintMenuItem("14", "  AI Advisor", ConsoleColor.Blue);
+            PrintMenuItem("15", "  Currency Tracker", ConsoleColor.DarkCyan);
 
             Console.WriteLine();
             PrintColored("  [ ADVANCED ]", ConsoleColor.Yellow, true);
-            PrintMenuItem("15", "  Data Management", ConsoleColor.DarkYellow);
+            PrintMenuItem("16", "  Data Management", ConsoleColor.DarkYellow);
 
             Console.WriteLine();
             PrintMenuItem("0", "  Exit", ConsoleColor.Gray);
@@ -1403,6 +1406,184 @@ namespace Azfinancer
             Console.WriteLine();
             Print("  Press any key...", ConsoleColor.DarkGray);
             Console.ReadKey(true);
+        }
+
+        // ---- Currency Tracker ----
+
+        static async Task CurrencyTrackerMenu()
+        {
+            DrawPanel("  CURRENCY TRACKER  ", ConsoleColor.DarkCyan);
+
+            PrintMenuItem("1", "  Update Rates (Live)", ConsoleColor.Green);
+            PrintMenuItem("2", "  View Current Rates", ConsoleColor.Cyan);
+            PrintMenuItem("3", "  Rate History", ConsoleColor.Yellow);
+            PrintMenuItem("4", "  Set Rate Alert", ConsoleColor.Magenta);
+            PrintMenuItem("0", "  Back", ConsoleColor.Gray);
+            DrawLine(ConsoleColor.DarkGray);
+            Console.Write("  Select: ");
+
+            switch (Console.ReadLine()?.Trim())
+            {
+                case "1": await UpdateCurrencyRates(); break;
+                case "2": ViewCurrentRates(); break;
+                case "3": ShowRateHistory(); break;
+                case "4": SetRateAlert(); break;
+            }
+        }
+
+        static async Task UpdateCurrencyRates()
+        {
+            DrawPanel("  UPDATING RATES  ", ConsoleColor.Green);
+            Print("  Fetching live rates from API...", ConsoleColor.DarkGray);
+
+            bool success = await _currencyTracker.UpdateRatesAsync();
+
+            if (success)
+            {
+                Print($"\n  ✓ Rates updated!", ConsoleColor.Green);
+                Print($"  Last update: {_currencyTracker.LastUpdate:HH:mm:ss}", ConsoleColor.DarkGray);
+                ViewCurrentRates(false);
+            }
+            else
+            {
+                Print("\n  ✗ Failed to fetch rates. Using defaults.", ConsoleColor.Red);
+                Print("  Check your internet connection.", ConsoleColor.DarkGray);
+                Console.ReadKey(true);
+            }
+        }
+
+        static void ViewCurrentRates(bool waitForKey = true)
+        {
+            DrawPanel("  CURRENT EXCHANGE RATES  ", ConsoleColor.Cyan);
+
+            // Store previous rates for comparison
+            decimal prevUsd = _currencyTracker.LastUsdRate;
+            decimal prevEur = _currencyTracker.LastEurRate;
+
+            var usdChange = _currencyTracker.GetRateChangeIndicator(_currencyTracker.LastUsdRate, 1.70m);
+            var eurChange = _currencyTracker.GetRateChangeIndicator(_currencyTracker.LastEurRate, 2.00m);
+
+            var usdColor = _currencyTracker.GetRateChangeColor(_currencyTracker.LastUsdRate, 1.70m);
+            var eurColor = _currencyTracker.GetRateChangeColor(_currencyTracker.LastEurRate, 2.00m);
+
+            Console.WriteLine();
+            DrawCard("  USD/AZN  ", $"{_currencyTracker.LastUsdRate:F4} {usdChange}", usdColor);
+            DrawCard("  EUR/AZN  ", $"{_currencyTracker.LastEurRate:F4} {eurChange}", eurColor);
+
+            Console.WriteLine();
+            PrintColored("  [ RECOMMENDATION ]", ConsoleColor.Yellow, true);
+            string rec = _currencyTracker.GetRecommendation();
+            Print($"  {rec}", ConsoleColor.White);
+
+            Console.WriteLine();
+            Print($"  Updated: {_currencyTracker.LastUpdate:yyyy-MM-dd HH:mm}", ConsoleColor.DarkGray);
+
+            if (waitForKey)
+            {
+                Console.WriteLine();
+                Print("  Press any key...", ConsoleColor.DarkGray);
+                Console.ReadKey(true);
+            }
+        }
+
+        static List<(DateTime date, decimal usd, decimal eur)> _rateHistory = new();
+
+        static void ShowRateHistory()
+        {
+            DrawPanel("  RATE HISTORY  ", ConsoleColor.Yellow);
+
+            // Add current rates to history
+            if (_rateHistory.Count == 0 || 
+                _rateHistory.Last().date.Date != DateTime.Now.Date)
+            {
+                _rateHistory.Add((DateTime.Now, _currencyTracker.LastUsdRate, _currencyTracker.LastEurRate));
+            }
+
+            if (_rateHistory.Count == 0)
+            {
+                Print("  No history yet. Update rates first!", ConsoleColor.Yellow);
+            }
+            else
+            {
+                PrintColored("  [ LAST 10 UPDATES ]", ConsoleColor.Yellow, true);
+                Console.WriteLine();
+                Console.WriteLine($"  {"Date",-12} {"USD",-12} {"EUR",-12} {"Change",-10}");
+                DrawLine(ConsoleColor.DarkGray);
+
+                for (int i = Math.Max(0, _rateHistory.Count - 10); i < _rateHistory.Count; i++)
+                {
+                    var h = _rateHistory[i];
+                    decimal usdChange = i > 0 ? h.usd - _rateHistory[i-1].usd : 0;
+                    string changeStr = usdChange > 0.001m ? "▲" : usdChange < -0.001m ? "▼" : "-";
+                    
+                    Console.ForegroundColor = ConsoleColor.White;
+                    Console.Write($"  {h.date:MM-dd HH:mm}  ");
+                    Console.ForegroundColor = ConsoleColor.Cyan;
+                    Console.Write($"{h.usd,-12:F3}");
+                    Console.Write($"{h.eur,-12:F3}");
+                    Console.ForegroundColor = usdChange > 0 ? ConsoleColor.Green : usdChange < 0 ? ConsoleColor.Red : ConsoleColor.Gray;
+                    Console.WriteLine($"{changeStr,-10}");
+                }
+            }
+
+            Console.WriteLine();
+            Print("  Press any key...", ConsoleColor.DarkGray);
+            Console.ReadKey(true);
+        }
+
+        static (decimal usdTarget, decimal eurTarget, bool enabled) _rateAlert = (0, 0, false);
+
+        static void SetRateAlert()
+        {
+            DrawPanel("  SET RATE ALERT  ", ConsoleColor.Magenta);
+
+            Print("  Get notified when rates reach your target!", ConsoleColor.DarkGray);
+            Console.WriteLine();
+
+            Console.Write("  Enable alerts? (y/n): ");
+            _rateAlert.enabled = Console.ReadLine()?.Trim().ToLower() == "y";
+
+            if (!_rateAlert.enabled)
+            {
+                Print("  Alerts disabled.", ConsoleColor.Gray);
+                Console.ReadKey(true);
+                return;
+            }
+
+            Console.Write($"  Target USD rate (current: {_currencyTracker.LastUsdRate:F3}): ");
+            if (decimal.TryParse(Console.ReadLine()?.Trim(), out decimal usdTarget))
+                _rateAlert.usdTarget = usdTarget;
+
+            Console.Write($"  Target EUR rate (current: {_currencyTracker.LastEurRate:F3}): ");
+            if (decimal.TryParse(Console.ReadLine()?.Trim(), out decimal eurTarget))
+                _rateAlert.eurTarget = eurTarget;
+
+            Print($"\n  ✓ Alert set!", ConsoleColor.Green);
+            Print($"  Will notify when USD reaches {_rateAlert.usdTarget:F3} or EUR reaches {_rateAlert.eurTarget:F3}", ConsoleColor.DarkGray);
+
+            // Check immediately
+            CheckRateAlert();
+
+            Console.ReadKey(true);
+        }
+
+        static void CheckRateAlert()
+        {
+            if (!_rateAlert.enabled) return;
+
+            bool usdHit = _rateAlert.usdTarget > 0 && 
+                Math.Abs(_currencyTracker.LastUsdRate - _rateAlert.usdTarget) < 0.05m;
+            bool eurHit = _rateAlert.eurTarget > 0 && 
+                Math.Abs(_currencyTracker.LastEurRate - _rateAlert.eurTarget) < 0.05m;
+
+            if (usdHit || eurHit)
+            {
+                Console.WriteLine();
+                DrawPanel("  ALERT TRIGGERED!  ", ConsoleColor.Red);
+                if (usdHit) Print($"  🔔 USD rate reached {_rateAlert.usdTarget:F3}!", ConsoleColor.Yellow);
+                if (eurHit) Print($"  🔔 EUR rate reached {_rateAlert.eurTarget:F3}!", ConsoleColor.Yellow);
+                Print("  Time to exchange!", ConsoleColor.Green);
+            }
         }
 
         static void Print(string text, ConsoleColor color)
