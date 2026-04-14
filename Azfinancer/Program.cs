@@ -8,6 +8,7 @@ namespace Azfinancer
         static TransactionService _service = new();
         static AiAdvisorService? _aiService;
         static CurrencyTrackerService _currencyTracker = new();
+        static AuthService _authService = new();
 
         static async Task Main(string[] args)
         {
@@ -17,8 +18,18 @@ namespace Azfinancer
             ShowCodeAcademy3D();
             ShowAsciiAnimation();
 
+            // Show login/register screen
+            if (!await ShowAuthMenu())
+            {
+                return; // Exit if user cancelled
+            }
+
             Console.Clear();
             Print("\n  AzFinancier - Personal Finance Tracker", ConsoleColor.Cyan);
+            if (_authService.CurrentUser != null)
+            {
+                Print($"  Welcome, {_authService.CurrentUser.Username}!", ConsoleColor.Green);
+            }
             Print($"  Transactions: {_service.GetTransactionCount()}  |  Balance: {_service.GetBalance():F2}₼ (AZN)\n", ConsoleColor.White);
             Print($"  {_service.GetCurrencyRateInfo()}", ConsoleColor.DarkGray);
 
@@ -44,6 +55,11 @@ namespace Azfinancer
                     case "14": await AiAdvisorMenu(); break;
                     case "15": await CurrencyTrackerMenu(); break;
                     case "16": DataManagementMenu(); break;
+                    case "99":
+                        _authService.Logout();
+                        running = await ShowAuthMenu();
+                        if (!running) return;
+                        break;
                     case "0":
                         running = false;
                         ShowExitAnimation();
@@ -59,7 +75,8 @@ namespace Azfinancer
         static void ShowMenu()
         {
             Console.Clear();
-            DrawPanel("  MAIN MENU  ", ConsoleColor.Cyan);
+            string userText = _authService.CurrentUser != null ? $"  ({_authService.CurrentUser.Username})  " : "";
+            DrawPanel($"  MAIN MENU{userText}", ConsoleColor.Cyan);
 
             // Transaction column
             PrintColored("  [ TRANSACTIONS ]", ConsoleColor.Yellow, true);
@@ -90,6 +107,7 @@ namespace Azfinancer
             PrintMenuItem("16", "  Data Management", ConsoleColor.DarkYellow);
 
             Console.WriteLine();
+            PrintMenuItem("99", "  Logout", ConsoleColor.Magenta);
             PrintMenuItem("0", "  Exit", ConsoleColor.Gray);
             DrawLine(ConsoleColor.DarkGray);
             Console.Write("  Select option: ");
@@ -1175,6 +1193,8 @@ namespace Azfinancer
             {
                 case "1": ViewSavingsGoals(); break;
                 case "2": AddSavingsGoal(); break;
+                case "3": UpdateSavingsGoal(); break;
+                case "4": DeleteSavingsGoal(); break;
             }
         }
 
@@ -1196,7 +1216,7 @@ namespace Azfinancer
                 for (int i = 0; i < _goals.Count; i++)
                 {
                     var g = _goals[i];
-                    decimal pct = g.target > 0 ? g.saved / g.target * 100 : 0;
+                    decimal pct = g.Item2 > 0 ? g.Item3 / g.Item2 * 100 : 0;
                     int barLen = (int)(pct / 5);
                     barLen = Math.Clamp(barLen, 0, 20);
 
@@ -1204,11 +1224,11 @@ namespace Azfinancer
                     var color = pct >= 100 ? ConsoleColor.Green : pct >= 50 ? ConsoleColor.Yellow : ConsoleColor.Red;
 
                     Console.ForegroundColor = ConsoleColor.White;
-                    Console.WriteLine($"  {i + 1}. {g.name}");
+                    Console.WriteLine($"  {i + 1}. {g.Item1}");
                     Console.ForegroundColor = color;
                     Console.WriteLine($"     [{bar}] {pct:F1}%");
                     Console.ForegroundColor = ConsoleColor.DarkGray;
-                    Console.WriteLine($"     Saved: {g.saved:F2} ₼ / Target: {g.target:F2} ₼");
+                    Console.WriteLine($"     Saved: {g.Item3:F2} ₼ / Target: {g.Item2:F2} ₼");
                     Console.WriteLine();
                 }
 
@@ -1230,6 +1250,67 @@ namespace Azfinancer
 
             _goals.Add((name, target, 0));
             Print($"  ✓ Goal '{name}' created!", ConsoleColor.Green);
+            Console.ReadKey(true);
+        }
+
+        static void UpdateSavingsGoal()
+        {
+            DrawPanel("  UPDATE PROGRESS  ", ConsoleColor.Yellow);
+
+            if (_goals.Count == 0)
+            {
+                Print("  No goals to update.", ConsoleColor.Yellow);
+                Console.ReadKey(true);
+                return;
+            }
+
+            for (int i = 0; i < _goals.Count; i++)
+                Console.WriteLine($"    {i + 1}. {_goals[i].Item1} - Saved: {_goals[i].Item3:F2} / Target: {_goals[i].Item2:F2}");
+
+            Console.Write("\n  Select goal number: ");
+            if (!int.TryParse(Console.ReadLine()?.Trim(), out int idx) || idx < 1 || idx > _goals.Count)
+            { Print("  Invalid selection.", ConsoleColor.Red); return; }
+
+            var goal = _goals[idx - 1];
+            Console.Write($"  Current saved: {goal.Item3:F2} ₼\n  Add amount (₼): ");
+            if (!decimal.TryParse(Console.ReadLine()?.Trim(), out decimal amount) || amount <= 0)
+            { Print("  Invalid amount.", ConsoleColor.Red); return; }
+
+            var updated = (goal.Item1, goal.Item2, goal.Item3 + amount);
+            _goals[idx - 1] = updated;
+            Print($"  ✓ Progress updated! New total: {updated.Item3:F2} ₼", ConsoleColor.Green);
+            Console.ReadKey(true);
+        }
+
+        static void DeleteSavingsGoal()
+        {
+            DrawPanel("  DELETE GOAL  ", ConsoleColor.Red);
+
+            if (_goals.Count == 0)
+            {
+                Print("  No goals to delete.", ConsoleColor.Yellow);
+                Console.ReadKey(true);
+                return;
+            }
+
+            for (int i = 0; i < _goals.Count; i++)
+                Console.WriteLine($"    {i + 1}. {_goals[i].Item1}");
+
+            Console.Write("\n  Select goal number to delete: ");
+            if (!int.TryParse(Console.ReadLine()?.Trim(), out int idx) || idx < 1 || idx > _goals.Count)
+            { Print("  Invalid selection.", ConsoleColor.Red); return; }
+
+            var goal = _goals[idx - 1];
+            Console.Write($"  Delete '{goal.Item1}'? (y/n): ");
+            if (Console.ReadLine()?.Trim().ToLower() == "y")
+            {
+                _goals.RemoveAt(idx - 1);
+                Print($"  ✓ Goal deleted!", ConsoleColor.Green);
+            }
+            else
+            {
+                Print("  Cancelled.", ConsoleColor.Gray);
+            }
             Console.ReadKey(true);
         }
 
@@ -1584,6 +1665,162 @@ namespace Azfinancer
                 if (eurHit) Print($"  🔔 EUR rate reached {_rateAlert.eurTarget:F3}!", ConsoleColor.Yellow);
                 Print("  Time to exchange!", ConsoleColor.Green);
             }
+        }
+
+        // ---- Authentication Menu ----
+
+        static async Task<bool> ShowAuthMenu()
+        {
+            while (true)
+            {
+                DrawPanel("  AZFINANCIER - LOGIN  ", ConsoleColor.Cyan);
+
+                PrintMenuItem("1", "  Login", ConsoleColor.Green);
+                PrintMenuItem("2", "  Register", ConsoleColor.Yellow);
+                PrintMenuItem("3", "  View Users", ConsoleColor.Blue);
+                PrintMenuItem("0", "  Exit", ConsoleColor.Red);
+                DrawLine(ConsoleColor.DarkGray);
+                Console.Write("  Select: ");
+
+                switch (Console.ReadLine()?.Trim())
+                {
+                    case "1":
+                        if (LoginUser())
+                            return true;
+                        break;
+                    case "2":
+                        if (RegisterUser())
+                            continue; // Go back to login screen
+                        break;
+                    case "3":
+                        ViewUsers();
+                        break;
+                    case "0":
+                        return false; // Exit application
+                    default:
+                        Print("  Invalid option!", ConsoleColor.Red);
+                        Thread.Sleep(500);
+                        break;
+                }
+            }
+        }
+
+        static bool LoginUser()
+        {
+            DrawPanel("  LOGIN  ", ConsoleColor.Green);
+
+            Console.Write("  Username: ");
+            string? username = Console.ReadLine()?.Trim();
+
+            Console.Write("  Password: ");
+            string? password = ReadPassword();
+
+            if (_authService.Login(username ?? "", password ?? ""))
+            {
+                Print($"\n  ✓ Welcome, {username}!", ConsoleColor.Green);
+                Thread.Sleep(800);
+                return true;
+            }
+            else
+            {
+                Print("\n  ✗ Invalid username or password!", ConsoleColor.Red);
+                Console.ReadKey(true);
+                return false;
+            }
+        }
+
+        static bool RegisterUser()
+        {
+            DrawPanel("  REGISTER  ", ConsoleColor.Yellow);
+
+            Console.Write("  Username (min 3 chars): ");
+            string? username = Console.ReadLine()?.Trim();
+
+            Console.Write("  Password (min 4 chars): ");
+            string? password = ReadPassword();
+
+            Console.Write("  Confirm password: ");
+            string? confirmPassword = ReadPassword();
+
+            if (password != confirmPassword)
+            {
+                Print("\n  ✗ Passwords do not match!", ConsoleColor.Red);
+                Console.ReadKey(true);
+                return false;
+            }
+
+            if (_authService.Register(username ?? "", password ?? ""))
+            {
+                Print($"\n  ✓ User '{username}' created! Please login.", ConsoleColor.Green);
+                Console.ReadKey(true);
+                return true;
+            }
+            else
+            {
+                Print("\n  ✗ Registration failed! Username may already exist.", ConsoleColor.Red);
+                Console.ReadKey(true);
+                return false;
+            }
+        }
+
+        static void ViewUsers()
+        {
+            DrawPanel("  REGISTERED USERS  ", ConsoleColor.Blue);
+
+            var users = _authService.GetAllUsers();
+            if (users.Count == 0)
+            {
+                Print("  No users registered yet.", ConsoleColor.Yellow);
+            }
+            else
+            {
+                PrintColored("  [ USER LIST ]", ConsoleColor.Yellow, true);
+                Console.WriteLine();
+                Console.WriteLine($"  {"#",-4} {"Username",-20} {"Created",-20}");
+                DrawLine(ConsoleColor.DarkGray);
+
+                for (int i = 0; i < users.Count; i++)
+                {
+                    var u = users[i];
+                    Console.ForegroundColor = ConsoleColor.White;
+                    Console.Write($"  {i + 1,-4}");
+                    Console.Write($"{u.Username,-20}");
+                    Console.ForegroundColor = ConsoleColor.DarkGray;
+                    Console.WriteLine($"{u.CreatedAt:yyyy-MM-dd HH:mm}");
+                }
+            }
+
+            Console.WriteLine();
+            Print("  Press any key...", ConsoleColor.DarkGray);
+            Console.ReadKey(true);
+        }
+
+        static string ReadPassword()
+        {
+            var password = new System.Text.StringBuilder();
+            while (true)
+            {
+                var key = Console.ReadKey(true);
+                if (key.Key == ConsoleKey.Enter)
+                {
+                    Console.WriteLine();
+                    break;
+                }
+                else if (key.Key == ConsoleKey.Backspace)
+                {
+                    if (password.Length > 0)
+                    {
+                        password.Remove(password.Length - 1, 1);
+                        Console.Write("\b \b");
+                    }
+                }
+                else
+                {
+                    password.Append(key.KeyChar);
+                    Console.Write("*");
+                }
+            }
+            return password.ToString();
         }
 
         static void Print(string text, ConsoleColor color)
