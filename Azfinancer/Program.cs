@@ -13,9 +13,12 @@ namespace Azfinancer
             Console.OutputEncoding = System.Text.Encoding.UTF8;
             Console.Title = "AzFinancier";
 
+            ShowAsciiAnimation();
+
             Console.Clear();
             Print("\n  AzFinancier - Personal Finance Tracker", ConsoleColor.Cyan);
-            Print($"  Transactions: {_service.GetTransactionCount()}  |  Balance: {_service.GetBalance():F2}₼\n", ConsoleColor.White);
+            Print($"  Transactions: {_service.GetTransactionCount()}  |  Balance: {_service.GetBalance():F2}₼ (AZN)\n", ConsoleColor.White);
+            Print($"  {_service.GetCurrencyRateInfo()}", ConsoleColor.DarkGray);
 
             bool running = true;
             while (running)
@@ -48,8 +51,8 @@ namespace Azfinancer
 
         static void ShowMenu()
         {
-            Console.WriteLine();
-            Print("  === AzFinancier - Menu ===", ConsoleColor.DarkCyan);
+            Console.Clear();
+            Print("\n  === AzFinancier - Menu ===", ConsoleColor.DarkCyan);
             Print("   1. Add Income           7. Delete Transaction", ConsoleColor.White);
             Print("   2. Add Expense          8. Filter & Search", ConsoleColor.White);
             Print("   3. View Transactions    9. Monthly Report", ConsoleColor.White);
@@ -91,6 +94,9 @@ namespace Azfinancer
 
             if (type == TransactionType.Expense)
                 CheckBudgetWarning(cats[ci - 1]);
+
+            Print("\n  Press any key to continue...", ConsoleColor.DarkGray);
+            Console.ReadKey(true);
         }
 
         // ---- View Transactions ----
@@ -101,14 +107,20 @@ namespace Azfinancer
             if (list.Count == 0) { Print("\n  No transactions.", ConsoleColor.Yellow); return; }
 
             Print("\n  --- All Transactions ---", ConsoleColor.Cyan);
+            Print($"  {_service.GetCurrencyRateInfo()}", ConsoleColor.DarkGray);
+            Print("", ConsoleColor.White);
             for (int i = 0; i < list.Count; i++)
             {
                 var t = list[i];
                 string sign = t.Type == TransactionType.Income ? "+" : "-";
                 var c = t.Type == TransactionType.Income ? ConsoleColor.Green : ConsoleColor.Red;
-                Print($"  {i + 1}. [{t.Date:yyyy-MM-dd}] {sign}{t.Amount:F2}{t.CurrencySymbol}  {t.Category,-15} {t.Description}", c);
+                decimal aznAmount = _service.ConvertToAzn(t.Amount, t.Currency);
+                string aznInfo = t.Currency != Currency.AZN ? $" ({sign}{aznAmount:F2}₼)" : "";
+                Print($"  {i + 1}. [{t.Date:yyyy-MM-dd}] {sign}{t.Amount:F2}{t.CurrencySymbol}{aznInfo,-12} {t.Category,-15} {t.Description}", c);
             }
             Console.WriteLine($"  Total: {list.Count}");
+            Print("\n  Press any key to continue...", ConsoleColor.DarkGray);
+            Console.ReadKey(true);
         }
 
         // ---- Balance ----
@@ -119,10 +131,14 @@ namespace Azfinancer
             decimal expenses = _service.GetTotalExpenses();
             decimal balance = income - expenses;
 
-            Print("\n  --- Balance ---", ConsoleColor.Cyan);
+            Print("\n  --- Balance (in AZN) ---", ConsoleColor.Cyan);
+            Print($"  {_service.GetCurrencyRateInfo()}", ConsoleColor.DarkGray);
+            Print("", ConsoleColor.White);
             Print($"  Income:   +{income:F2}₼", ConsoleColor.Green);
             Print($"  Expenses: -{expenses:F2}₼", ConsoleColor.Red);
             Print($"  Balance:  {(balance >= 0 ? "+" : "")}{balance:F2}₼", balance >= 0 ? ConsoleColor.Green : ConsoleColor.Red);
+            Print("\n  Press any key to continue...", ConsoleColor.DarkGray);
+            Console.ReadKey(true);
         }
 
         // ---- Summary ----
@@ -131,7 +147,7 @@ namespace Azfinancer
         {
             var limits = _service.GetAllBudgetLimits();
 
-            Print("\n  --- Expenses by Category ---", ConsoleColor.Magenta);
+            Print("\n  --- Expenses by Category (in AZN) ---", ConsoleColor.Magenta);
             var expByCat = _service.GetExpensesByCategory();
             decimal totalExp = _service.GetTotalExpenses();
 
@@ -146,7 +162,7 @@ namespace Azfinancer
                     Print($"  {kvp.Key,-15} {kvp.Value,10:F2}₼  {pct,5:F1}%  {bar}{warn}", ConsoleColor.Red);
                 }
 
-            Print("\n  --- Income by Category ---", ConsoleColor.Green);
+            Print("\n  --- Income by Category (in AZN) ---", ConsoleColor.Green);
             var incByCat = _service.GetIncomeByCategory();
             decimal totalInc = _service.GetTotalIncome();
 
@@ -159,6 +175,8 @@ namespace Azfinancer
                     string bar = new string('█', (int)(pct / 2));
                     Print($"  {kvp.Key,-15} {kvp.Value,10:F2}₼  {pct,5:F1}%  {bar}", ConsoleColor.Green);
                 }
+            Print("\n  Press any key to continue...", ConsoleColor.DarkGray);
+            Console.ReadKey(true);
         }
 
         // ---- Edit ----
@@ -210,6 +228,8 @@ namespace Azfinancer
                 Print("  Updated!", ConsoleColor.Green);
             else
                 Print("  Failed.", ConsoleColor.Red);
+            Print("\n  Press any key to continue...", ConsoleColor.DarkGray);
+            Console.ReadKey(true);
         }
 
         // ---- Delete ----
@@ -231,6 +251,8 @@ namespace Azfinancer
                 Print("  Deleted!", ConsoleColor.Green);
             else
                 Print("  Failed.", ConsoleColor.Red);
+            Print("\n  Press any key to continue...", ConsoleColor.DarkGray);
+            Console.ReadKey(true);
         }
 
         // ---- Filter & Search ----
@@ -268,7 +290,8 @@ namespace Azfinancer
 
         static void MonthlyReport()
         {
-            Print("\n  --- Monthly Report ---", ConsoleColor.Cyan);
+            Print("\n  --- Monthly Report (in AZN) ---", ConsoleColor.Cyan);
+            Print($"  {_service.GetCurrencyRateInfo()}", ConsoleColor.DarkGray);
 
             Console.Write("  Year (Enter=current): ");
             string? yIn = Console.ReadLine()?.Trim();
@@ -284,8 +307,9 @@ namespace Azfinancer
             decimal inc = 0, exp = 0;
             foreach (var t in list)
             {
-                if (t.Type == TransactionType.Income) inc += t.Amount;
-                else exp += t.Amount;
+                decimal aznAmount = _service.ConvertToAzn(t.Amount, t.Currency);
+                if (t.Type == TransactionType.Income) inc += aznAmount;
+                else exp += aznAmount;
             }
 
             Print($"\n  {name}", ConsoleColor.Cyan);
@@ -298,8 +322,9 @@ namespace Azfinancer
             var cats = new Dictionary<Category, decimal>();
             foreach (var t in list.Where(t => t.Type == TransactionType.Expense))
             {
+                decimal aznAmount = _service.ConvertToAzn(t.Amount, t.Currency);
                 if (!cats.ContainsKey(t.Category)) cats[t.Category] = 0;
-                cats[t.Category] += t.Amount;
+                cats[t.Category] += aznAmount;
             }
             if (cats.Count > 0)
             {
@@ -307,13 +332,16 @@ namespace Azfinancer
                 foreach (var kvp in cats.OrderByDescending(x => x.Value).Take(5))
                     Print($"    {kvp.Key,-15} {kvp.Value,10:F2}₼", ConsoleColor.Red);
             }
+            Print("\n  Press any key to continue...", ConsoleColor.DarkGray);
+            Console.ReadKey(true);
         }
 
         // ---- Budget Limits ----
 
         static void BudgetLimitsMenu()
         {
-            Print("\n  --- Budget Limits ---", ConsoleColor.DarkMagenta);
+            Print("\n  --- Budget Limits (in AZN) ---", ConsoleColor.DarkMagenta);
+            Print($"  {_service.GetCurrencyRateInfo()}", ConsoleColor.DarkGray);
             Console.WriteLine("  1. View   2. Set   3. Remove   0. Back");
             Console.Write("  Select: ");
 
@@ -367,6 +395,8 @@ namespace Azfinancer
                     }
                     break;
             }
+            Print("\n  Press any key to continue...", ConsoleColor.DarkGray);
+            Console.ReadKey(true);
         }
 
         // ---- Export CSV ----
@@ -376,6 +406,8 @@ namespace Azfinancer
             var list = _service.GetAllTransactions();
             if (list.Count == 0) { Print("\n  No transactions.", ConsoleColor.Yellow); return; }
             Print($"  Exported to: {_service.ExportToCsv(list)}", ConsoleColor.Green);
+            Print("\n  Press any key to continue...", ConsoleColor.DarkGray);
+            Console.ReadKey(true);
         }
 
         // ---- AI Advisor ----
@@ -481,7 +513,9 @@ namespace Azfinancer
                 var t = list[i];
                 string sign = t.Type == TransactionType.Income ? "+" : "-";
                 var c = t.Type == TransactionType.Income ? ConsoleColor.Green : ConsoleColor.Red;
-                Print($"  {i + 1}. [{t.Date:yyyy-MM-dd}] {sign}{t.Amount:F2}{t.CurrencySymbol} | {t.Category} | {t.Description}", c);
+                decimal aznAmount = _service.ConvertToAzn(t.Amount, t.Currency);
+                string aznInfo = t.Currency != Currency.AZN ? $" ({sign}{aznAmount:F2}₼)" : "";
+                Print($"  {i + 1}. [{t.Date:yyyy-MM-dd}] {sign}{t.Amount:F2}{t.CurrencySymbol}{aznInfo,-10} | {t.Category} | {t.Description}", c);
             }
         }
 
@@ -491,6 +525,105 @@ namespace Azfinancer
             Print($"\n  --- {title} ---", ConsoleColor.Cyan);
             ShowList(list);
             Console.WriteLine($"  Found: {list.Count}");
+            Print("\n  Press any key to continue...", ConsoleColor.DarkGray);
+            Console.ReadKey(true);
+        }
+
+        // ---- ASCII Animation ----
+
+        static void ShowAsciiAnimation()
+        {
+            Console.Clear();
+            Console.CursorVisible = false;
+
+            // Center screen
+            int centerY = Console.WindowHeight / 2;
+            int centerX = Console.WindowWidth / 2;
+
+            // Animate AzFinancier letter by letter with colors
+            string title = "AzFinancier";
+            ConsoleColor[] titleColors = new[]
+            {
+                ConsoleColor.Cyan, ConsoleColor.DarkCyan, ConsoleColor.Blue,
+                ConsoleColor.DarkBlue, ConsoleColor.Magenta, ConsoleColor.DarkMagenta,
+                ConsoleColor.Red, ConsoleColor.DarkRed, ConsoleColor.Yellow,
+                ConsoleColor.DarkYellow, ConsoleColor.Green
+            };
+
+            // Typewriter effect for title
+            int titleX = centerX - title.Length / 2;
+            for (int i = 0; i < title.Length; i++)
+            {
+                Console.SetCursorPosition(titleX + i, centerY - 2);
+                Console.ForegroundColor = titleColors[i % titleColors.Length];
+                Console.Write(title[i]);
+                Thread.Sleep(40);
+            }
+
+            // Glow pulse around title
+            for (int pulse = 0; pulse < 4; pulse++)
+            {
+                Console.SetCursorPosition(titleX, centerY - 2);
+                Console.ForegroundColor = pulse % 2 == 0 ? ConsoleColor.White : ConsoleColor.Cyan;
+                Console.Write(title);
+                Thread.Sleep(100);
+            }
+
+            // Subtitle fades in
+            string subtitle = "Personal Finance Tracker";
+            int subX = centerX - subtitle.Length / 2;
+            Console.SetCursorPosition(subX, centerY);
+            Console.ForegroundColor = ConsoleColor.Green;
+            foreach (char c in subtitle)
+            {
+                Console.Write(c);
+                Thread.Sleep(25);
+            }
+
+            // Version line
+            string version = "v1.0";
+            Console.SetCursorPosition(centerX - version.Length / 2, centerY + 1);
+            Console.ForegroundColor = ConsoleColor.DarkGray;
+            Console.Write(version);
+
+            // Decorative line
+            Console.SetCursorPosition(centerX - 15, centerY + 3);
+            Console.ForegroundColor = ConsoleColor.DarkCyan;
+            Console.Write("------------------------------");
+
+            // Press any key with bouncing animation
+            string prompt = ">>> Press any key to start <<<";
+            int promptX = centerX - prompt.Length / 2;
+            int colorIdx = 0;
+
+            while (!Console.KeyAvailable)
+            {
+                Console.SetCursorPosition(promptX, centerY + 5);
+                Console.ForegroundColor = titleColors[colorIdx % titleColors.Length];
+                Console.Write(prompt);
+                colorIdx++;
+                Thread.Sleep(60);
+                if (Console.KeyAvailable) break;
+            }
+
+            Console.ReadKey(true);
+            Console.CursorVisible = true;
+
+            // Fade out effect - clear from center outward
+            for (int r = 0; r < 8; r++)
+            {
+                if (centerY - 2 + r < Console.WindowHeight)
+                {
+                    Console.SetCursorPosition(0, centerY - 2 + r);
+                    Console.Write(new string(' ', Console.WindowWidth));
+                }
+                if (centerY - 2 - r >= 0)
+                {
+                    Console.SetCursorPosition(0, centerY - 2 - r);
+                    Console.Write(new string(' ', Console.WindowWidth));
+                }
+                Thread.Sleep(30);
+            }
         }
 
         static void Print(string text, ConsoleColor color)

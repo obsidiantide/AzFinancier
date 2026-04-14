@@ -176,15 +176,40 @@ namespace Azfinancer.Services
             return file;
         }
 
+        // ---- Currency Conversion ----
+
+        public decimal ConvertToAzn(decimal amount, Currency currency)
+        {
+            return currency switch
+            {
+                Currency.USD => amount * 1.7m,
+                Currency.EUR => amount * 2.0m,
+                _ => amount // AZN
+            };
+        }
+
+        public string GetCurrencyRateInfo()
+        {
+            return "Exchange rates: 1 USD = 1.70 AZN | 1 EUR = 2.00 AZN";
+        }
+
         // ---- Private helpers ----
 
         private decimal GetSum(int type)
         {
             using var conn = Open();
             var cmd = conn.CreateCommand();
-            cmd.CommandText = "SELECT COALESCE(SUM(Amount),0) FROM Transactions WHERE Type=$t";
+            cmd.CommandText = "SELECT Amount, Currency FROM Transactions WHERE Type=$t";
             cmd.Parameters.AddWithValue("$t", type);
-            return Convert.ToDecimal(cmd.ExecuteScalar());
+            decimal total = 0;
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                decimal amount = Convert.ToDecimal(reader.GetDouble(0));
+                Currency currency = (Currency)reader.GetInt32(1);
+                total += ConvertToAzn(amount, currency);
+            }
+            return total;
         }
 
         private Dictionary<Category, decimal> GetGrouped(int type)
@@ -192,11 +217,20 @@ namespace Azfinancer.Services
             var result = new Dictionary<Category, decimal>();
             using var conn = Open();
             var cmd = conn.CreateCommand();
-            cmd.CommandText = "SELECT Category, SUM(Amount) FROM Transactions WHERE Type=$t GROUP BY Category";
+            cmd.CommandText = "SELECT Category, Amount, Currency FROM Transactions WHERE Type=$t";
             cmd.Parameters.AddWithValue("$t", type);
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
-                result[(Category)reader.GetInt32(0)] = Convert.ToDecimal(reader.GetDouble(1));
+            {
+                Category cat = (Category)reader.GetInt32(0);
+                decimal amount = Convert.ToDecimal(reader.GetDouble(1));
+                Currency currency = (Currency)reader.GetInt32(2);
+                decimal aznAmount = ConvertToAzn(amount, currency);
+                if (result.ContainsKey(cat))
+                    result[cat] += aznAmount;
+                else
+                    result[cat] = aznAmount;
+            }
             return result;
         }
 
