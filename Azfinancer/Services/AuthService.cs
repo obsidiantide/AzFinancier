@@ -40,7 +40,6 @@ namespace Azfinancer.Services
                 );";
             cmd.ExecuteNonQuery();
 
-            // Try to add UserId columns to existing tables
             try
             {
                 cmd.CommandText = "ALTER TABLE Transactions ADD COLUMN UserId TEXT DEFAULT '';";
@@ -86,7 +85,7 @@ namespace Azfinancer.Services
             }
             catch
             {
-                return false; // Username already exists
+                return false;
             }
         }
 

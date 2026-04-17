@@ -18,10 +18,10 @@ namespace Azfinancer
             ShowCodeAcademy3D();
             ShowAsciiAnimation();
 
-            // Show login/register screen
+            
             if (!await ShowAuthMenu())
             {
-                return; // Exit if user cancelled
+                return; 
             }
 
             Console.Clear();
@@ -78,7 +78,7 @@ namespace Azfinancer
             string userText = _authService.CurrentUser != null ? $"  ({_authService.CurrentUser.Username})  " : "";
             DrawPanel($"  MAIN MENU{userText}", ConsoleColor.Cyan);
 
-            // Transaction column
+            
             PrintColored("  [ TRANSACTIONS ]", ConsoleColor.Yellow, true);
             PrintMenuItem("1", "  Add Income", ConsoleColor.Green);
             PrintMenuItem("2", "  Add Expense", ConsoleColor.Red);
@@ -158,7 +158,7 @@ namespace Azfinancer
             Console.ResetColor();
         }
 
-        // ---- Add Transaction ----
+        
 
         static void AddTransaction(TransactionType type)
         {
@@ -194,7 +194,6 @@ namespace Azfinancer
             Console.ReadKey(true);
         }
 
-        // ---- View Transactions ----
 
         static void ViewTransactions()
         {
@@ -218,7 +217,6 @@ namespace Azfinancer
             Console.ReadKey(true);
         }
 
-        // ---- Balance ----
 
         static void ViewBalance()
         {
@@ -236,7 +234,6 @@ namespace Azfinancer
             Console.ReadKey(true);
         }
 
-        // ---- Summary ----
 
         static void ViewSummary()
         {
@@ -274,7 +271,6 @@ namespace Azfinancer
             Console.ReadKey(true);
         }
 
-        // ---- Edit ----
 
         static void EditTransaction()
         {
@@ -327,7 +323,6 @@ namespace Azfinancer
             Console.ReadKey(true);
         }
 
-        // ---- Delete ----
 
         static void DeleteTransaction()
         {
@@ -350,7 +345,7 @@ namespace Azfinancer
             Console.ReadKey(true);
         }
 
-        // ---- Filter & Search ----
+        
 
         static void FilterAndSearch()
         {
@@ -381,7 +376,6 @@ namespace Azfinancer
             }
         }
 
-        // ---- Monthly Report ----
 
         static void MonthlyReport()
         {
@@ -413,7 +407,6 @@ namespace Azfinancer
             Print($"  Expenses: -{exp:F2}₼", ConsoleColor.Red);
             Print($"  Net:      {(inc - exp >= 0 ? "+" : "")}{inc - exp:F2}₼", inc >= exp ? ConsoleColor.Green : ConsoleColor.Red);
 
-            // Top expense categories
             var cats = new Dictionary<Category, decimal>();
             foreach (var t in list.Where(t => t.Type == TransactionType.Expense))
             {
@@ -431,7 +424,6 @@ namespace Azfinancer
             Console.ReadKey(true);
         }
 
-        // ---- Budget Limits ----
 
         static void BudgetLimitsMenu()
         {
@@ -494,7 +486,6 @@ namespace Azfinancer
             Console.ReadKey(true);
         }
 
-        // ---- Export CSV ----
 
         static void ExportCsv()
         {
@@ -505,7 +496,6 @@ namespace Azfinancer
             Console.ReadKey(true);
         }
 
-        // ---- AI Advisor ----
 
         static async Task AiAdvisorMenu()
         {
@@ -567,7 +557,6 @@ namespace Azfinancer
             }
         }
 
-        // ---- Helpers ----
 
         static Currency AskCurrency()
         {
@@ -624,7 +613,6 @@ namespace Azfinancer
             Console.ReadKey(true);
         }
 
-        // ---- 3D Rotating AzFinancier Animation ----
 
         static void ShowAsciiAnimation()
         {

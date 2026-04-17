@@ -29,13 +29,11 @@ namespace Azfinancer.Services
                     
                     if (data?.rates != null)
                     {
-                        // Convert from USD to AZN
                         if (data.rates.TryGetValue("AZN", out double aznRate))
                         {
                             LastUsdRate = (decimal)aznRate;
                         }
                         
-                        // EUR to AZN (EUR/USD * USD/AZN)
                         if (data.rates.TryGetValue("EUR", out double eurToUsd) && 
                             data.rates.TryGetValue("AZN", out double usdToAzn))
                         {

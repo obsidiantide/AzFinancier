@@ -13,7 +13,6 @@ namespace Azfinancer.Services
             CreateTables();
         }
 
-        // Open a new connection to the database
         private SqliteConnection Open()
         {
             var conn = new SqliteConnection("Data Source=" + _dbPath);
@@ -50,7 +49,6 @@ namespace Azfinancer.Services
             catch { }
         }
 
-        // ---- Add / Edit / Delete ----
 
         public void AddTransaction(Transaction t)
         {
@@ -89,7 +87,6 @@ namespace Azfinancer.Services
             return cmd.ExecuteNonQuery() > 0;
         }
 
-        // ---- Queries ----
 
         public List<Transaction> GetAllTransactions()
             => Query("SELECT * FROM Transactions ORDER BY Date DESC");
@@ -131,7 +128,6 @@ namespace Azfinancer.Services
             return Convert.ToInt32(cmd.ExecuteScalar());
         }
 
-        // ---- Budget Limits ----
 
         public void SetBudgetLimit(Category category, decimal limit)
         {
@@ -164,7 +160,6 @@ namespace Azfinancer.Services
             return cmd.ExecuteNonQuery() > 0;
         }
 
-        // ---- Export CSV ----
 
         public string ExportToCsv(List<Transaction> transactions)
         {
@@ -176,7 +171,6 @@ namespace Azfinancer.Services
             return file;
         }
 
-        // ---- Currency Conversion ----
 
         public decimal ConvertToAzn(decimal amount, Currency currency)
         {
@@ -193,7 +187,6 @@ namespace Azfinancer.Services
             return "Exchange rates: 1 USD = 1.70 AZN | 1 EUR = 2.00 AZN";
         }
 
-        // ---- Private helpers ----
 
         private decimal GetSum(int type)
         {
@@ -260,7 +253,6 @@ namespace Azfinancer.Services
             return list;
         }
 
-        // ---- Data Management ----
 
         public void DeleteAllTransactions()
         {

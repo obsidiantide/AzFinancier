@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "k2NfwOoW4p0=",
+  "dgSpecHash": "M5y5tlssdWc=",
   "success": true,
-  "projectFilePath": "c:\\Users\\ClassTime\\Documents\\GitHub\\AzFinancier\\Azfinancer\\Azfinancer.csproj",
+  "projectFilePath": "C:\\Users\\ClassTime\\Documents\\GitHub\\AzFinancier\\Azfinancer\\Azfinancer.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\ClassTime\\.nuget\\packages\\microsoft.data.sqlite\\9.0.4\\microsoft.data.sqlite.9.0.4.nupkg.sha512",
     "C:\\Users\\ClassTime\\.nuget\\packages\\microsoft.data.sqlite.core\\9.0.4\\microsoft.data.sqlite.core.9.0.4.nupkg.sha512",

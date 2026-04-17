@@ -3,8 +3,28 @@
   "WorkspaceRootPath": "C:\\Users\\ClassTime\\Documents\\GitHub\\AzFinancier\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{CE0E2686-5C8F-4424-9E94-EDF1C1719137}|Azfinancer\\Azfinancer.csproj|c:\\users\\classtime\\documents\\github\\azfinancier\\azfinancer\\services\\authservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CE0E2686-5C8F-4424-9E94-EDF1C1719137}|Azfinancer\\Azfinancer.csproj|solutionrelative:azfinancer\\services\\authservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{CE0E2686-5C8F-4424-9E94-EDF1C1719137}|Azfinancer\\Azfinancer.csproj|c:\\users\\classtime\\documents\\github\\azfinancier\\azfinancer\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{CE0E2686-5C8F-4424-9E94-EDF1C1719137}|Azfinancer\\Azfinancer.csproj|solutionrelative:azfinancer\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CE0E2686-5C8F-4424-9E94-EDF1C1719137}|Azfinancer\\Azfinancer.csproj|c:\\users\\classtime\\documents\\github\\azfinancier\\azfinancer\\services\\aiadvisorservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CE0E2686-5C8F-4424-9E94-EDF1C1719137}|Azfinancer\\Azfinancer.csproj|solutionrelative:azfinancer\\services\\aiadvisorservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CE0E2686-5C8F-4424-9E94-EDF1C1719137}|Azfinancer\\Azfinancer.csproj|c:\\users\\classtime\\documents\\github\\azfinancier\\azfinancer\\services\\transactionservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CE0E2686-5C8F-4424-9E94-EDF1C1719137}|Azfinancer\\Azfinancer.csproj|solutionrelative:azfinancer\\services\\transactionservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CE0E2686-5C8F-4424-9E94-EDF1C1719137}|Azfinancer\\Azfinancer.csproj|c:\\users\\classtime\\documents\\github\\azfinancier\\azfinancer\\services\\currencytrackerservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CE0E2686-5C8F-4424-9E94-EDF1C1719137}|Azfinancer\\Azfinancer.csproj|solutionrelative:azfinancer\\services\\currencytrackerservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CE0E2686-5C8F-4424-9E94-EDF1C1719137}|Azfinancer\\Azfinancer.csproj|c:\\users\\classtime\\documents\\github\\azfinancier\\azfinancer\\models\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CE0E2686-5C8F-4424-9E94-EDF1C1719137}|Azfinancer\\Azfinancer.csproj|solutionrelative:azfinancer\\models\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -14,21 +34,82 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 2,
           "Children": [
             {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "TransactionService.cs",
+              "DocumentMoniker": "C:\\Users\\ClassTime\\Documents\\GitHub\\AzFinancier\\Azfinancer\\Services\\TransactionService.cs",
+              "RelativeDocumentMoniker": "Azfinancer\\Services\\TransactionService.cs",
+              "ToolTip": "C:\\Users\\ClassTime\\Documents\\GitHub\\AzFinancier\\Azfinancer\\Services\\TransactionService.cs",
+              "RelativeToolTip": "Azfinancer\\Services\\TransactionService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-14T07:41:43.571Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "CurrencyTrackerService.cs",
+              "DocumentMoniker": "C:\\Users\\ClassTime\\Documents\\GitHub\\AzFinancier\\Azfinancer\\Services\\CurrencyTrackerService.cs",
+              "RelativeDocumentMoniker": "Azfinancer\\Services\\CurrencyTrackerService.cs",
+              "ToolTip": "C:\\Users\\ClassTime\\Documents\\GitHub\\AzFinancier\\Azfinancer\\Services\\CurrencyTrackerService.cs",
+              "RelativeToolTip": "Azfinancer\\Services\\CurrencyTrackerService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABsAAABUAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-14T07:41:22.559Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 0,
+              "Title": "AuthService.cs",
+              "DocumentMoniker": "C:\\Users\\ClassTime\\Documents\\GitHub\\AzFinancier\\Azfinancer\\Services\\AuthService.cs",
+              "RelativeDocumentMoniker": "Azfinancer\\Services\\AuthService.cs",
+              "ToolTip": "C:\\Users\\ClassTime\\Documents\\GitHub\\AzFinancier\\Azfinancer\\Services\\AuthService.cs",
+              "RelativeToolTip": "Azfinancer\\Services\\AuthService.cs",
+              "ViewState": "AgIAAB4AAAAAAAAAAAAmwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-14T07:41:18.224Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "AiAdvisorService.cs",
+              "DocumentMoniker": "C:\\Users\\ClassTime\\Documents\\GitHub\\AzFinancier\\Azfinancer\\Services\\AiAdvisorService.cs",
+              "RelativeDocumentMoniker": "Azfinancer\\Services\\AiAdvisorService.cs",
+              "ToolTip": "C:\\Users\\ClassTime\\Documents\\GitHub\\AzFinancier\\Azfinancer\\Services\\AiAdvisorService.cs",
+              "RelativeToolTip": "Azfinancer\\Services\\AiAdvisorService.cs",
+              "ViewState": "AgIAAEYAAAAAAAAAAAAiwCkAAAA5AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-14T07:41:17.531Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "User.cs",
+              "DocumentMoniker": "C:\\Users\\ClassTime\\Documents\\GitHub\\AzFinancier\\Azfinancer\\Models\\User.cs",
+              "RelativeDocumentMoniker": "Azfinancer\\Models\\User.cs",
+              "ToolTip": "C:\\Users\\ClassTime\\Documents\\GitHub\\AzFinancier\\Azfinancer\\Models\\User.cs",
+              "RelativeToolTip": "Azfinancer\\Models\\User.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-14T07:39:17.819Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
               "Title": "Program.cs",
               "DocumentMoniker": "C:\\Users\\ClassTime\\Documents\\GitHub\\AzFinancier\\Azfinancer\\Program.cs",
               "RelativeDocumentMoniker": "Azfinancer\\Program.cs",
               "ToolTip": "C:\\Users\\ClassTime\\Documents\\GitHub\\AzFinancier\\Azfinancer\\Program.cs",
               "RelativeToolTip": "Azfinancer\\Program.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAFgEAAAaAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-04-10T04:18:11.684Z",
               "EditorCaption": ""
