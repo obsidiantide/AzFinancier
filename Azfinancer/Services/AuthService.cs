@@ -55,11 +55,48 @@ namespace Azfinancer.Services
             catch { }
         }
 
-        private string HashPassword(string password)
+        private const int SaltSize = 16;
+        private const int HashSize = 32;
+        private const int Iterations = 100_000;
+
+        private static string HashPassword(string password)
         {
-            using var sha256 = SHA256.Create();
-            var bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
+            var salt = RandomNumberGenerator.GetBytes(SaltSize);
+            var hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, Iterations, HashAlgorithmName.SHA256, HashSize);
+            return $"pbkdf2${Iterations}${Convert.ToHexString(salt)}${Convert.ToHexString(hash)}";
+        }
+
+        private static string LegacySha256(string password)
+        {
+            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(password));
             return Convert.ToHexString(bytes);
+        }
+
+        private static bool VerifyPassword(string password, string stored, out bool needsRehash)
+        {
+            needsRehash = false;
+            var parts = stored.Split('$');
+            if (parts.Length == 4 && parts[0] == "pbkdf2" && int.TryParse(parts[1], out var iterations))
+            {
+                try
+                {
+                    var salt = Convert.FromHexString(parts[2]);
+                    var expected = Convert.FromHexString(parts[3]);
+                    var actual = Rfc2898DeriveBytes.Pbkdf2(password, salt, iterations, HashAlgorithmName.SHA256, expected.Length);
+                    needsRehash = iterations < Iterations;
+                    return CryptographicOperations.FixedTimeEquals(actual, expected);
+                }
+                catch (FormatException)
+                {
+                    return false;
+                }
+            }
+
+            // accounts created before salted hashing stored a plain sha256 hex digest
+            var legacy = Encoding.ASCII.GetBytes(LegacySha256(password));
+            var ok = CryptographicOperations.FixedTimeEquals(legacy, Encoding.ASCII.GetBytes(stored.ToUpperInvariant()));
+            needsRehash = ok;
+            return ok;
         }
 
         public bool Register(string username, string password)
@@ -91,24 +128,44 @@ namespace Azfinancer.Services
 
         public bool Login(string username, string password)
         {
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrEmpty(password))
+                return false;
+
             using var conn = Open();
             var cmd = conn.CreateCommand();
-            cmd.CommandText = "SELECT Id, Username, CreatedAt FROM Users WHERE Username = $user AND PasswordHash = $pass";
+            cmd.CommandText = "SELECT Id, Username, CreatedAt, PasswordHash FROM Users WHERE Username = $user";
             cmd.Parameters.AddWithValue("$user", username.ToLower());
-            cmd.Parameters.AddWithValue("$pass", HashPassword(password));
 
-            using var reader = cmd.ExecuteReader();
-            if (reader.Read())
+            User user;
+            string storedHash;
+            using (var reader = cmd.ExecuteReader())
             {
-                _currentUser = new User
+                if (!reader.Read())
+                    return false;
+
+                user = new User
                 {
                     Id = Guid.Parse(reader.GetString(0)),
                     Username = reader.GetString(1),
                     CreatedAt = DateTime.Parse(reader.GetString(2))
                 };
-                return true;
+                storedHash = reader.GetString(3);
             }
-            return false;
+
+            if (!VerifyPassword(password, storedHash, out var needsRehash))
+                return false;
+
+            if (needsRehash)
+            {
+                var update = conn.CreateCommand();
+                update.CommandText = "UPDATE Users SET PasswordHash = $pass WHERE Id = $id";
+                update.Parameters.AddWithValue("$pass", HashPassword(password));
+                update.Parameters.AddWithValue("$id", user.Id.ToString());
+                update.ExecuteNonQuery();
+            }
+
+            _currentUser = user;
+            return true;
         }
 
         public void Logout()
