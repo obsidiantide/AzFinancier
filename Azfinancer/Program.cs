@@ -384,11 +384,15 @@ namespace Azfinancer
 
             Console.Write("  Year (Enter=current): ");
             string? yIn = Console.ReadLine()?.Trim();
-            int year = string.IsNullOrEmpty(yIn) ? DateTime.Now.Year : int.Parse(yIn);
+            int year = DateTime.Now.Year;
+            if (!string.IsNullOrEmpty(yIn) && (!int.TryParse(yIn, out year) || year < 1 || year > 9998))
+            { Print("  Invalid year.", ConsoleColor.Red); return; }
 
             Console.Write("  Month 1-12 (Enter=current): ");
             string? mIn = Console.ReadLine()?.Trim();
-            int month = string.IsNullOrEmpty(mIn) ? DateTime.Now.Month : int.Parse(mIn);
+            int month = DateTime.Now.Month;
+            if (!string.IsNullOrEmpty(mIn) && (!int.TryParse(mIn, out month) || month < 1 || month > 12))
+            { Print("  Invalid month.", ConsoleColor.Red); return; }
 
             var list = _service.GetMonthTransactions(year, month);
             string name = new DateTime(year, month, 1).ToString("MMMM yyyy");
