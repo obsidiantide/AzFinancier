@@ -1,4 +1,5 @@
 using Microsoft.Data.Sqlite;
+using System.Globalization;
 using Azfinancer.Models;
 
 namespace Azfinancer.Services
@@ -167,8 +168,19 @@ namespace Azfinancer.Services
             using var w = new StreamWriter(file);
             w.WriteLine("Date,Type,Category,Amount,Currency,Description");
             foreach (var t in transactions)
-                w.WriteLine($"{t.Date:yyyy-MM-dd},{t.Type},{t.Category},{t.Amount:F2},{t.Currency},\"{t.Description}\"");
+                w.WriteLine(string.Join(",",
+                    t.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    t.Type,
+                    t.Category,
+                    t.Amount.ToString("F2", CultureInfo.InvariantCulture),
+                    t.Currency,
+                    CsvQuote(t.Description)));
             return file;
+        }
+
+        private static string CsvQuote(string? value)
+        {
+            return "\"" + (value ?? "").Replace("\"", "\"\"") + "\"";
         }
 
 
